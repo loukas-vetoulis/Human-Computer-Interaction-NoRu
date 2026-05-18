@@ -3,8 +3,12 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
-    android:tint="@color/green_primary">
+    android:tint="@color/noru_green_900">
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M19,3H5c-1.11,0 -2,0.9 -2,2v14c0,1.1 0.89,2 2,2h14c1.11,0 2,-0.9 2,-2L21,5c0,-1.1 -0.89,-2 -2,-2zM7,17v-3.7l8,-8 3.7,3.7 -8,8L7,17zM18.7,7.65l-1.4,1.4 -3.7,-3.7 1.4,-1.4c0.39,-0.39 1.02,-0.39 1.41,0l2.29,2.29c0.39,0.39 0.39,1.02 0,1.41z"/>
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,5C5,4 8,4 11,5V19C8,18 5,18 4,19V5ZM20,5C19,4 16,4 13,5V19C16,18 19,18 20,19V5Z" />
 </vector>

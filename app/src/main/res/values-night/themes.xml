@@ -1,17 +1,23 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.NoRu" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/green_secondary</item>
-        <item name="colorPrimaryVariant">@color/green_primary</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <item name="colorSecondary">@color/green_primary</item>
-        <item name="colorSecondaryVariant">@color/green_primary_variant</item>
+    <!-- Force the light NoRu look in dark mode for visual consistency with the prototype. -->
+    <style name="Theme.NoRu" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/noru_green_900</item>
+        <item name="colorPrimaryVariant">@color/noru_green_900</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/noru_green_700</item>
+        <item name="colorSecondaryVariant">@color/noru_green_700</item>
         <item name="colorOnSecondary">@color/white</item>
-        <item name="android:colorBackground">#121212</item>
-        <item name="colorSurface">#1E1E1E</item>
-        <item name="android:statusBarColor">@color/green_primary_variant</item>
+        <item name="android:colorBackground">@color/noru_mint_50</item>
+        <item name="colorSurface">@color/noru_surface</item>
+        <item name="android:statusBarColor">@color/noru_mint_50</item>
+        <item name="android:navigationBarColor">@color/noru_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:textColorPrimary">@color/noru_ink</item>
+        <item name="android:textColorSecondary">@color/noru_muted</item>
     </style>
 
     <style name="Theme.NoRu.Splash" parent="Theme.NoRu">
-        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowFullscreen">false</item>
     </style>
 </resources>

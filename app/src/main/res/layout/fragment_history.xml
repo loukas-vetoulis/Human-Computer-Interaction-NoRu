@@ -4,65 +4,72 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/green_background"
+    android:background="@color/noru_mint_50"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_lg">
+        android:padding="20dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/stress_history"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.NoRu.Display" />
 
-        <com.github.mikephil.charting.charts.LineChart
-            android:id="@+id/stressChart"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="@dimen/spacing_md" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/noru_mint_200"
+            app:cardBackgroundColor="@color/noru_surface">
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/stressChart"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:padding="12dp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/tvNoHistory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/no_history_yet"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/noru_muted"
             android:textSize="14sp"
             android:gravity="center"
-            android:padding="@dimen/spacing_lg"
+            android:padding="20dp"
             android:visibility="gone" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/journal_entries"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginTop="@dimen/spacing_xl" />
+            android:textAppearance="@style/TextAppearance.NoRu.Title"
+            android:layout_marginTop="28dp" />
 
         <TextView
             android:id="@+id/tvNoJournals"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/no_journals_yet"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/noru_muted"
             android:textSize="14sp"
             android:gravity="center"
-            android:padding="@dimen/spacing_lg"
+            android:padding="20dp"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvJournals"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginTop="12dp"
             android:nestedScrollingEnabled="false"
             android:overScrollMode="never" />
     </LinearLayout>

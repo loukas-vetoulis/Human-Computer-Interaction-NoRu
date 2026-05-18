@@ -4,11 +4,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/practice_card_height"
-    android:layout_margin="@dimen/spacing_sm"
-    app:cardCornerRadius="20dp"
+    android:layout_height="160dp"
+    android:layout_margin="6dp"
+    app:cardCornerRadius="22dp"
     app:cardElevation="0dp"
-    app:cardBackgroundColor="@color/green_light"
+    app:cardBackgroundColor="@color/noru_mint_200"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground">
@@ -16,13 +16,13 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="@dimen/spacing_md">
+        android:padding="18dp">
 
         <ImageView
             android:id="@+id/ivPracticeIcon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            app:tint="@color/green_primary"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            app:tint="@color/noru_green_900"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             tools:src="@drawable/ic_breathe" />
@@ -31,8 +31,8 @@
             android:id="@+id/tvPracticeName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
-            android:textSize="18sp"
+            android:textColor="@color/noru_ink"
+            android:textSize="22sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -43,7 +43,7 @@
             android:id="@+id/tvPracticeDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/noru_muted"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"

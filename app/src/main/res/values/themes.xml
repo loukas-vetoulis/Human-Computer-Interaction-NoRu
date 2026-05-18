@@ -1,18 +1,74 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.NoRu" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/green_primary</item>
-        <item name="colorPrimaryVariant">@color/green_primary_variant</item>
-        <item name="colorOnPrimary">@color/green_on_primary</item>
-        <item name="colorSecondary">@color/green_secondary</item>
-        <item name="colorSecondaryVariant">@color/green_secondary</item>
-        <item name="colorOnSecondary">@color/green_on_secondary</item>
-        <item name="android:colorBackground">@color/green_background</item>
-        <item name="colorSurface">@color/green_surface</item>
-        <item name="android:statusBarColor">@color/green_primary</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <style name="Theme.NoRu" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/noru_green_900</item>
+        <item name="colorPrimaryVariant">@color/noru_green_900</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/noru_green_700</item>
+        <item name="colorSecondaryVariant">@color/noru_green_700</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:colorBackground">@color/noru_mint_50</item>
+        <item name="colorSurface">@color/noru_surface</item>
+        <item name="android:statusBarColor">@color/noru_mint_50</item>
+        <item name="android:navigationBarColor">@color/noru_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:textColorPrimary">@color/noru_ink</item>
+        <item name="android:textColorSecondary">@color/noru_muted</item>
     </style>
 
     <style name="Theme.NoRu.Splash" parent="Theme.NoRu">
-        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:statusBarColor">@color/noru_mint_50</item>
+    </style>
+
+    <!-- Text appearances -->
+    <style name="TextAppearance.NoRu.Display" parent="TextAppearance.MaterialComponents.Headline4">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/noru_ink</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.NoRu.Title" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/noru_ink</item>
+    </style>
+
+    <style name="TextAppearance.NoRu.Body" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/noru_ink</item>
+    </style>
+
+    <style name="TextAppearance.NoRu.Muted" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/noru_muted</item>
+    </style>
+
+    <style name="TextAppearance.NoRu.Caption" parent="TextAppearance.MaterialComponents.Overline">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/noru_muted</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <!-- Buttons -->
+    <style name="Widget.NoRu.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/noru_green_900</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.NoRu.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/noru_muted</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
     </style>
 </resources>

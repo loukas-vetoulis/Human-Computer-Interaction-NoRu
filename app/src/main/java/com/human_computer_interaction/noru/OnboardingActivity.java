@@ -2,7 +2,6 @@ package com.human_computer_interaction.noru;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +16,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private ViewPager2 viewPager;
     private MaterialButton btnGetStarted;
     private ImageView[] dots;
+    private final int lastPage = OnboardingPagerAdapter.PAGE_COUNT - 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,16 +36,20 @@ public class OnboardingActivity extends AppCompatActivity {
             @Override
             public void onPageSelected(int position) {
                 updateDots(position);
-                btnGetStarted.setText(position == 2 ? R.string.get_started : R.string.next);
+                btnGetStarted.setText(position == lastPage ? R.string.get_started : R.string.next);
             }
         });
 
         btnGetStarted.setOnClickListener(v -> {
             int current = viewPager.getCurrentItem();
-            if (current < 2) {
+            if (current < lastPage) {
                 viewPager.setCurrentItem(current + 1, true);
             } else {
-                new PreferenceManager(this).setOnboardingComplete(true);
+                PreferenceManager prefs = new PreferenceManager(this);
+                long userId = prefs.getCurrentUserId();
+                if (userId != PreferenceManager.NO_USER) {
+                    prefs.setOnboardingComplete(userId, true);
+                }
                 startActivity(new Intent(this, QuestionnaireActivity.class));
                 finish();
             }
@@ -57,6 +61,10 @@ public class OnboardingActivity extends AppCompatActivity {
     private void updateDots(int currentPage) {
         for (int i = 0; i < dots.length; i++) {
             dots[i].setImageResource(i == currentPage ? R.drawable.dot_active : R.drawable.dot_inactive);
+            int widthDp = i == currentPage ? 22 : 6;
+            int px = (int) (widthDp * getResources().getDisplayMetrics().density);
+            dots[i].getLayoutParams().width = px;
+            dots[i].requestLayout();
         }
     }
 }

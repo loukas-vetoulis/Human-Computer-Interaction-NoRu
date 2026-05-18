@@ -13,20 +13,26 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import com.human_computer_interaction.noru.database.AppDatabase;
 import com.human_computer_interaction.noru.database.entity.QuestionnaireSession;
+import com.human_computer_interaction.noru.questionnaire.Category;
+import com.human_computer_interaction.noru.questionnaire.QuestionMeta;
+import com.human_computer_interaction.noru.questionnaire.QuestionSelector;
+import com.human_computer_interaction.noru.suggestion.UserStressProfile;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 
 import org.json.JSONArray;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class QuestionnaireActivity extends AppCompatActivity {
 
-    private static final int[] QUESTIONS = {
-            R.string.q1, R.string.q2, R.string.q3, R.string.q4, R.string.q5
-    };
-    private static final int TOTAL_STEPS = 5;
-
+    private List<QuestionMeta> questions;
     private int currentStep = 0;
-    private final int[] answers = new int[TOTAL_STEPS];
+    private int[] answers;
 
     private TextView tvProgress;
     private TextView tvQuestion;
@@ -35,10 +41,19 @@ public class QuestionnaireActivity extends AppCompatActivity {
     private MaterialButton btnContinue;
     private RadioButton[] options;
 
+    private long userId;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_questionnaire);
+
+        PreferenceManager prefs = new PreferenceManager(this);
+        userId = prefs.getCurrentUserId();
+        if (userId == PreferenceManager.NO_USER) {
+            finish();
+            return;
+        }
 
         tvProgress = findViewById(R.id.tvProgressLabel);
         tvQuestion = findViewById(R.id.tvQuestion);
@@ -55,32 +70,45 @@ public class QuestionnaireActivity extends AppCompatActivity {
                 findViewById(R.id.option3)
         };
 
-        for (int i = 0; i < answers.length; i++) {
-            answers[i] = -1;
-        }
-
-        radioGroup.setOnCheckedChangeListener((group, checkedId) -> btnContinue.setEnabled(checkedId != -1));
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            boolean any = checkedId != -1;
+            btnContinue.setEnabled(any);
+            btnContinue.setAlpha(any ? 1f : 0.4f);
+        });
 
         btnContinue.setOnClickListener(v -> onContinueClicked());
         btnBack.setOnClickListener(v -> onBackClicked());
         tvSkip.setOnClickListener(v -> goToJournal(false));
 
-        showQuestion(0);
+        DatabaseExecutor.run(() -> {
+            UserStressProfile profile = UserStressProfile.load(prefs, userId);
+            List<QuestionnaireSession> recent = AppDatabase.getInstance(getApplicationContext())
+                    .questionnaireDao().getRecentSessionsForUser(userId, 2);
+            List<QuestionMeta> picked = QuestionSelector.pickFive(profile, recent);
+            DatabaseExecutor.runOnMainThread(() -> {
+                questions = picked;
+                answers = new int[questions.size()];
+                for (int i = 0; i < answers.length; i++) answers[i] = -1;
+                progressBar.setMax(questions.size());
+                showQuestion(0);
+            });
+        });
     }
 
     private void showQuestion(int step) {
         currentStep = step;
-        tvProgress.setText(getString(R.string.step_format, step + 1, TOTAL_STEPS));
+        tvProgress.setText(getString(R.string.step_format, step + 1, questions.size()));
         progressBar.setProgress(step + 1);
-        tvQuestion.setText(QUESTIONS[step]);
+        tvQuestion.setText(questions.get(step).stringRes);
         radioGroup.clearCheck();
         btnContinue.setEnabled(false);
+        btnContinue.setAlpha(0.4f);
 
         if (answers[step] >= 0 && answers[step] < options.length) {
             options[answers[step]].setChecked(true);
         }
 
-        btnContinue.setText(step == TOTAL_STEPS - 1 ? R.string.finish : R.string.continue_btn);
+        btnContinue.setText(step == questions.size() - 1 ? R.string.finish : R.string.continue_btn);
     }
 
     private int getSelectedIndex() {
@@ -95,7 +123,7 @@ public class QuestionnaireActivity extends AppCompatActivity {
         if (selected < 0) return;
         answers[currentStep] = selected;
 
-        if (currentStep < TOTAL_STEPS - 1) {
+        if (currentStep < questions.size() - 1) {
             showQuestion(currentStep + 1);
         } else {
             saveAndProceed();
@@ -111,16 +139,42 @@ public class QuestionnaireActivity extends AppCompatActivity {
     }
 
     private void saveAndProceed() {
-        JSONArray jsonArray = new JSONArray();
+        JSONArray answerArray = new JSONArray();
+        JSONArray idArray = new JSONArray();
+        Map<Category, Integer> categorySum = new EnumMap<>(Category.class);
+        Map<Category, Integer> categoryCount = new EnumMap<>(Category.class);
         int total = 0;
-        for (int a : answers) {
-            jsonArray.put(a);
-            total += a;
+        for (int i = 0; i < answers.length; i++) {
+            int raw = answers[i];
+            QuestionMeta q = questions.get(i);
+            int contrib = q.reverseScored ? (3 - raw) : raw;
+            answerArray.put(raw);
+            idArray.put(q.id);
+            total += contrib;
+            Integer s = categorySum.get(q.category);
+            categorySum.put(q.category, (s == null ? 0 : s) + contrib);
+            Integer c = categoryCount.get(q.category);
+            categoryCount.put(q.category, (c == null ? 0 : c) + 1);
         }
+
+        Map<Category, Double> avgs = new HashMap<>();
+        for (Category c : categorySum.keySet()) {
+            int sum = categorySum.get(c);
+            int n = categoryCount.get(c);
+            avgs.put(c, n == 0 ? 0.0 : ((double) sum) / n);
+        }
+
         QuestionnaireSession session = new QuestionnaireSession();
+        session.userId = userId;
         session.timestamp = System.currentTimeMillis();
-        session.answersJson = jsonArray.toString();
+        session.answersJson = answerArray.toString();
+        session.questionIdsJson = idArray.toString();
         session.totalStressScore = total;
+
+        PreferenceManager prefs = new PreferenceManager(this);
+        UserStressProfile profile = UserStressProfile.load(prefs, userId);
+        profile.blendIn(avgs);
+        profile.save(prefs, userId);
 
         DatabaseExecutor.run(() -> {
             AppDatabase.getInstance(getApplicationContext()).questionnaireDao().insert(session);
@@ -130,7 +184,7 @@ public class QuestionnaireActivity extends AppCompatActivity {
 
     private void goToJournal(boolean markComplete) {
         if (markComplete) {
-            new PreferenceManager(this).setQuestionnaireComplete(true);
+            new PreferenceManager(this).setQuestionnaireComplete(userId, true);
         }
         startActivity(new Intent(this, JournalActivity.class));
         finish();

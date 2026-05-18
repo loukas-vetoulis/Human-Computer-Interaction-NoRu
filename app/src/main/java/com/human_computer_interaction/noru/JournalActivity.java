@@ -18,6 +18,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.human_computer_interaction.noru.database.AppDatabase;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
 
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ public class JournalActivity extends AppCompatActivity {
 
         int stressLevel = StressAnalyzer.analyze(text);
         JournalEntry entry = new JournalEntry();
+        entry.userId = new PreferenceManager(this).getCurrentUserId();
         entry.timestamp = System.currentTimeMillis();
         entry.text = text;
         entry.detectedStressLevel = stressLevel;

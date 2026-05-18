@@ -17,13 +17,20 @@ import com.google.android.material.button.MaterialButton;
 import com.human_computer_interaction.noru.HomeActivity;
 import com.human_computer_interaction.noru.R;
 import com.human_computer_interaction.noru.adapter.PracticeAdapter;
+import com.human_computer_interaction.noru.auth.AuthRepository;
+import com.human_computer_interaction.noru.database.entity.User;
 import com.human_computer_interaction.noru.model.PracticeData;
+import com.human_computer_interaction.noru.suggestion.SuggestionEngine;
+import com.human_computer_interaction.noru.suggestion.UserStressProfile;
+import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 
 import java.util.Calendar;
 import java.util.List;
 
 public class HomeFragment extends Fragment {
+
+    private PracticeData featured;
 
     @Nullable
     @Override
@@ -46,33 +53,48 @@ public class HomeFragment extends Fragment {
 
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         int greetingRes;
-        if (hour < 12) {
-            greetingRes = R.string.good_morning;
-        } else if (hour < 18) {
-            greetingRes = R.string.good_afternoon;
-        } else {
-            greetingRes = R.string.good_evening;
-        }
+        if (hour < 12) greetingRes = R.string.good_morning;
+        else if (hour < 18) greetingRes = R.string.good_afternoon;
+        else greetingRes = R.string.good_evening;
         tvTime.setText(greetingRes);
 
-        String name = new PreferenceManager(requireContext()).getUserName();
-        if (name == null || name.isEmpty()) {
-            tvUser.setText(R.string.greeting_default);
-        } else {
-            tvUser.setText(getString(R.string.greeting_default) + ", " + name);
+        long userId = new PreferenceManager(requireContext()).getCurrentUserId();
+        if (userId == PreferenceManager.NO_USER) {
+            tvUser.setText(R.string.hello_friend);
+            return;
         }
+        AuthRepository repo = new AuthRepository(requireContext());
+        DatabaseExecutor.run(() -> {
+            User user = repo.findById(userId);
+            DatabaseExecutor.runOnMainThread(() -> {
+                if (!isAdded()) return;
+                if (user != null && user.name != null && !user.name.isEmpty()) {
+                    tvUser.setText(getString(R.string.hello_name_format, user.name));
+                } else {
+                    tvUser.setText(R.string.hello_friend);
+                }
+            });
+        });
     }
 
     private void setupFeatured(View view) {
         CardView card = view.findViewById(R.id.cardFeatured);
-        MaterialButton btnStart = view.findViewById(R.id.btnStartFeatured);
+        MaterialButton btnStart = view.findViewById(R.id.btnStartPractice);
         TextView tvName = view.findViewById(R.id.tvFeaturedName);
         TextView tvSubtitle = view.findViewById(R.id.tvFeaturedSubtitle);
+        TextView tvWhy = view.findViewById(R.id.tvFeaturedWhy);
 
-        PracticeData featured = PracticeData.getById(PracticeData.ID_BREATHE);
+        PreferenceManager prefs = new PreferenceManager(requireContext());
+        long userId = prefs.getCurrentUserId();
+        UserStressProfile profile = userId == PreferenceManager.NO_USER
+                ? new UserStressProfile()
+                : UserStressProfile.load(prefs, userId);
+        SuggestionEngine.Suggestion suggestion = SuggestionEngine.recommend(profile);
+        featured = PracticeData.getById(suggestion.practiceId);
+
         tvName.setText(featured.nameRes);
-        tvSubtitle.setText(getString(R.string.min_format, featured.durationMinutes)
-                + "  ·  " + getString(featured.levelRes));
+        tvSubtitle.setText(featured.featuredMetaRes);
+        tvWhy.setText(getString(R.string.featured_why_format, getString(suggestion.reasonRes)));
 
         View.OnClickListener openDetail = v ->
                 startActivity(HomeActivity.practiceDetailIntent(requireContext(), featured.id));

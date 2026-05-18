@@ -6,10 +6,23 @@ import android.content.SharedPreferences;
 public class PreferenceManager {
 
     private static final String PREFS_NAME = "noru_prefs";
-    private static final String KEY_ONBOARDING_DONE = "onboarding_complete";
-    private static final String KEY_QUESTIONNAIRE_DONE = "questionnaire_complete";
-    private static final String KEY_USER_NAME = "user_name";
-    private static final String KEY_TOTAL_SESSIONS = "total_sessions";
+
+    private static final String KEY_CURRENT_USER_ID = "current_user_id";
+    private static final String KEY_ONBOARDING_DONE = "onboarding_complete_";
+    private static final String KEY_QUESTIONNAIRE_DONE = "questionnaire_complete_";
+    private static final String KEY_STRESS_PROFILE = "stress_profile_";
+    private static final String KEY_TOTAL_SESSIONS = "total_sessions_";
+
+    private static final String KEY_LAST_CHECKIN_DATE = "last_checkin_date_";
+    private static final String KEY_STREAK_COUNT = "streak_count_";
+    private static final String KEY_STREAK_LAST_DATE = "streak_last_date_";
+    private static final String KEY_UNLOCKED_BADGES = "unlocked_badges_";
+
+    private static final String KEY_JOURNAL_SAVE_ENABLED = "journal_save_enabled_";
+    private static final String KEY_JOURNAL_PIN_HASH = "journal_pin_hash_";
+    private static final String KEY_JOURNAL_PIN_SALT = "journal_pin_salt_";
+
+    public static final long NO_USER = -1L;
 
     private final SharedPreferences prefs;
 
@@ -17,35 +30,123 @@ public class PreferenceManager {
         prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    public boolean isOnboardingComplete() {
-        return prefs.getBoolean(KEY_ONBOARDING_DONE, false);
+    // -------- Session --------
+
+    public long getCurrentUserId() {
+        return prefs.getLong(KEY_CURRENT_USER_ID, NO_USER);
     }
 
-    public void setOnboardingComplete(boolean complete) {
-        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, complete).apply();
+    public void setCurrentUserId(long userId) {
+        prefs.edit().putLong(KEY_CURRENT_USER_ID, userId).apply();
     }
 
-    public boolean isQuestionnaireComplete() {
-        return prefs.getBoolean(KEY_QUESTIONNAIRE_DONE, false);
+    public void clearSession() {
+        prefs.edit().remove(KEY_CURRENT_USER_ID).apply();
     }
 
-    public void setQuestionnaireComplete(boolean complete) {
-        prefs.edit().putBoolean(KEY_QUESTIONNAIRE_DONE, complete).apply();
+    // -------- Onboarding / questionnaire flags --------
+
+    public boolean isOnboardingComplete(long userId) {
+        return prefs.getBoolean(KEY_ONBOARDING_DONE + userId, false);
     }
 
-    public String getUserName() {
-        return prefs.getString(KEY_USER_NAME, "");
+    public void setOnboardingComplete(long userId, boolean complete) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE + userId, complete).apply();
     }
 
-    public void setUserName(String name) {
-        prefs.edit().putString(KEY_USER_NAME, name).apply();
+    public boolean isQuestionnaireComplete(long userId) {
+        return prefs.getBoolean(KEY_QUESTIONNAIRE_DONE + userId, false);
     }
 
-    public int getTotalSessions() {
-        return prefs.getInt(KEY_TOTAL_SESSIONS, 0);
+    public void setQuestionnaireComplete(long userId, boolean complete) {
+        prefs.edit().putBoolean(KEY_QUESTIONNAIRE_DONE + userId, complete).apply();
     }
 
-    public void incrementSessions() {
-        prefs.edit().putInt(KEY_TOTAL_SESSIONS, getTotalSessions() + 1).apply();
+    // -------- Stress profile --------
+
+    public String getStressProfileJson(long userId) {
+        return prefs.getString(KEY_STRESS_PROFILE + userId, null);
+    }
+
+    public void setStressProfileJson(long userId, String json) {
+        prefs.edit().putString(KEY_STRESS_PROFILE + userId, json).apply();
+    }
+
+    public int getTotalSessions(long userId) {
+        return prefs.getInt(KEY_TOTAL_SESSIONS + userId, 0);
+    }
+
+    public void incrementSessions(long userId) {
+        prefs.edit().putInt(KEY_TOTAL_SESSIONS + userId, getTotalSessions(userId) + 1).apply();
+    }
+
+    // -------- Daily check-in --------
+
+    public String getLastCheckInDate(long userId) {
+        return prefs.getString(KEY_LAST_CHECKIN_DATE + userId, null);
+    }
+
+    public void setLastCheckInDate(long userId, String isoDate) {
+        prefs.edit().putString(KEY_LAST_CHECKIN_DATE + userId, isoDate).apply();
+    }
+
+    // -------- Streak --------
+
+    public int getStreakCount(long userId) {
+        return prefs.getInt(KEY_STREAK_COUNT + userId, 0);
+    }
+
+    public void setStreakCount(long userId, int count) {
+        prefs.edit().putInt(KEY_STREAK_COUNT + userId, count).apply();
+    }
+
+    public String getStreakLastDate(long userId) {
+        return prefs.getString(KEY_STREAK_LAST_DATE + userId, null);
+    }
+
+    public void setStreakLastDate(long userId, String isoDate) {
+        prefs.edit().putString(KEY_STREAK_LAST_DATE + userId, isoDate).apply();
+    }
+
+    // -------- Badges --------
+
+    public String getUnlockedBadgesJson(long userId) {
+        return prefs.getString(KEY_UNLOCKED_BADGES + userId, null);
+    }
+
+    public void setUnlockedBadgesJson(long userId, String json) {
+        prefs.edit().putString(KEY_UNLOCKED_BADGES + userId, json).apply();
+    }
+
+    // -------- Journal privacy --------
+
+    public boolean isJournalSaveEnabled(long userId) {
+        return prefs.getBoolean(KEY_JOURNAL_SAVE_ENABLED + userId, true);
+    }
+
+    public void setJournalSaveEnabled(long userId, boolean enabled) {
+        prefs.edit().putBoolean(KEY_JOURNAL_SAVE_ENABLED + userId, enabled).apply();
+    }
+
+    public String getJournalPinHash(long userId) {
+        return prefs.getString(KEY_JOURNAL_PIN_HASH + userId, null);
+    }
+
+    public String getJournalPinSalt(long userId) {
+        return prefs.getString(KEY_JOURNAL_PIN_SALT + userId, null);
+    }
+
+    public void setJournalPin(long userId, String hash, String salt) {
+        prefs.edit()
+                .putString(KEY_JOURNAL_PIN_HASH + userId, hash)
+                .putString(KEY_JOURNAL_PIN_SALT + userId, salt)
+                .apply();
+    }
+
+    public void clearJournalPin(long userId) {
+        prefs.edit()
+                .remove(KEY_JOURNAL_PIN_HASH + userId)
+                .remove(KEY_JOURNAL_PIN_SALT + userId)
+                .apply();
     }
 }

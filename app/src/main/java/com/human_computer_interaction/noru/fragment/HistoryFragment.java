@@ -1,6 +1,5 @@
 package com.human_computer_interaction.noru.fragment;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,6 +26,7 @@ import com.human_computer_interaction.noru.database.AppDatabase;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
 import com.human_computer_interaction.noru.database.entity.QuestionnaireSession;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.PreferenceManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -84,10 +84,12 @@ public class HistoryFragment extends Fragment {
     }
 
     private void loadData() {
+        long userId = new PreferenceManager(requireContext()).getCurrentUserId();
+        if (userId == PreferenceManager.NO_USER) return;
         DatabaseExecutor.run(() -> {
             AppDatabase db = AppDatabase.getInstance(requireContext().getApplicationContext());
-            List<QuestionnaireSession> sessions = db.questionnaireDao().getRecentSessions(14);
-            List<JournalEntry> entries = db.journalDao().getAllEntries();
+            List<QuestionnaireSession> sessions = db.questionnaireDao().getRecentSessionsForUser(userId, 14);
+            List<JournalEntry> entries = db.journalDao().getAllEntriesForUser(userId);
             DatabaseExecutor.runOnMainThread(() -> {
                 if (!isAdded()) return;
                 updateChart(sessions);
@@ -112,7 +114,7 @@ public class HistoryFragment extends Fragment {
         }
 
         LineDataSet dataSet = new LineDataSet(points, "Stress");
-        int primary = ContextCompat.getColor(requireContext(), R.color.green_primary);
+        int primary = ContextCompat.getColor(requireContext(), R.color.noru_green_900);
         dataSet.setColor(primary);
         dataSet.setCircleColor(primary);
         dataSet.setLineWidth(2.5f);
@@ -120,7 +122,7 @@ public class HistoryFragment extends Fragment {
         dataSet.setDrawValues(false);
         dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
         dataSet.setDrawFilled(true);
-        dataSet.setFillColor(ContextCompat.getColor(requireContext(), R.color.green_light));
+        dataSet.setFillColor(ContextCompat.getColor(requireContext(), R.color.noru_mint_200));
         dataSet.setFillAlpha(180);
 
         stressChart.setData(new LineData(dataSet));

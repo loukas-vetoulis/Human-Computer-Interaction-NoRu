@@ -2,16 +2,17 @@
     <string name="app_name">NoRu</string>
 
     <!-- Splash -->
-    <string name="splash_tagline">Breathe. Reflect. Thrive.</string>
+    <string name="splash_tagline">Daily practices to help you breathe, reflect and thrive.</string>
 
     <!-- Onboarding -->
     <string name="onboarding_title_1">Welcome to NoRu</string>
-    <string name="onboarding_desc_1">Your mindful companion for university life.</string>
-    <string name="onboarding_title_2">Track Your Stress</string>
-    <string name="onboarding_desc_2">Quick check-ins help you understand your stress patterns over time.</string>
-    <string name="onboarding_title_3">Guided Practices</string>
-    <string name="onboarding_desc_3">Breathing, focus, and reflection exercises designed for students.</string>
-    <string name="get_started">Get Started</string>
+    <string name="onboarding_desc_1">Daily practices to help you breathe, reflect and thrive.</string>
+    <string name="onboarding_title_2">Track your stress</string>
+    <string name="onboarding_desc_2">A quick daily check-in helps you notice your patterns over time.</string>
+    <string name="onboarding_title_3">Personalized practices</string>
+    <string name="onboarding_desc_3">Each day NoRu suggests a short practice based on how you\'ve been feeling.</string>
+    <string name="name_hint">Your first name</string>
+    <string name="get_started">Get started</string>
     <string name="next">Next</string>
 
     <!-- Questionnaire -->
@@ -20,11 +21,17 @@
     <string name="continue_btn">Continue</string>
     <string name="finish">Finish</string>
     <string name="step_format">%1$d of %2$d</string>
-    <string name="q1">How often have you felt unable to control important things in your life?</string>
-    <string name="q2">How often have you felt nervous and stressed?</string>
-    <string name="q3">How often have you been unable to concentrate because of too many things on your mind?</string>
-    <string name="q4">How often have you felt difficulties were piling up so high you could not overcome them?</string>
-    <string name="q5">How often have you felt that things were going your way?</string>
+    <!-- Question pool (10 items across 4 categories) -->
+    <string name="q_overwhelm_1">I felt overwhelmed today.</string>
+    <string name="q_overwhelm_2">Difficulties piled up faster than I could handle.</string>
+    <string name="q_overwhelm_3">I felt unable to control the important things in my life.</string>
+    <string name="q_focus_1">I had trouble concentrating on my work.</string>
+    <string name="q_focus_2">My mind kept drifting from what I was doing.</string>
+    <string name="q_focus_3">I felt productive and on top of my tasks.</string>
+    <string name="q_sleep_1">I slept poorly or woke up tired.</string>
+    <string name="q_sleep_2">I felt mentally drained today.</string>
+    <string name="q_mood_1">I felt low or down today.</string>
+    <string name="q_mood_2">I felt anxious or on edge.</string>
     <string name="answer_never">Never</string>
     <string name="answer_sometimes">Sometimes</string>
     <string name="answer_often">Often</string>
@@ -32,7 +39,7 @@
 
     <!-- Journal -->
     <string name="journal_title">How are you feeling?</string>
-    <string name="journal_subtitle">Write freely about your day. We will gently sense your stress level from your words.</string>
+    <string name="journal_subtitle">Write or speak — we will gently sense your stress level from your words.</string>
     <string name="journal_hint">Write anything on your mind…</string>
     <string name="save_and_continue">Save &amp; Continue</string>
     <string name="speech_to_text">Speak your thoughts</string>
@@ -44,10 +51,14 @@
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
     <string name="greeting_default">Hello</string>
-    <string name="todays_practice">Today\'s Practice</string>
-    <string name="for_you">For You</string>
-    <string name="featured_subtitle">Mindful breathing · 10 min · Beginner</string>
-    <string name="start_practice">Start Practice</string>
+    <string name="hello_name_format">Hello, %1$s 👋</string>
+    <string name="hello_friend">Hello, friend 👋</string>
+    <string name="todays_practice">Today\'s practice</string>
+    <string name="featured_title">Mindful breathing</string>
+    <string name="featured_meta">10 min · Beginner</string>
+    <string name="for_you">For you</string>
+    <string name="see_all">See all</string>
+    <string name="start_practice">Start practice</string>
 
     <!-- Practices -->
     <string name="practice_breathe">Breathe</string>
@@ -63,7 +74,7 @@
     <!-- Bottom Nav -->
     <string name="nav_home">Home</string>
     <string name="nav_practices">Practices</string>
-    <string name="nav_history">History</string>
+    <string name="nav_history">Mood</string>
     <string name="nav_profile">Profile</string>
 
     <!-- Practice Detail -->
@@ -74,24 +85,80 @@
     <string name="breathe_out">Breathe out…</string>
 
     <!-- History -->
-    <string name="stress_history">Stress History</string>
-    <string name="journal_entries">Journal Entries</string>
+    <string name="stress_history">Stress history</string>
+    <string name="journal_entries">Journal entries</string>
     <string name="no_history_yet">No data yet. Complete a check-in to see your stress trend.</string>
     <string name="no_journals_yet">No journal entries yet. Write your first reflection from the Home screen.</string>
 
     <!-- Profile -->
-    <string name="your_profile">Your Profile</string>
-    <string name="day_streak">Day Streak</string>
-    <string name="total_sessions">Total Sessions</string>
+    <string name="your_profile">Your profile</string>
+    <string name="day_streak">Day streak</string>
+    <string name="total_sessions">Total sessions</string>
     <string name="settings">Settings</string>
     <string name="settings_coming_soon">Settings coming soon</string>
     <string name="check_ins">Check-ins</string>
     <string name="journals">Journals</string>
+    <string name="about_noru">About NoRu</string>
+    <string name="about_noru_body">NoRu helps students manage academic stress through gentle weekly check-ins and short guided practices for breathing, focus and reflection.</string>
 
     <!-- Stress level labels -->
     <string name="stress_level_low">Low</string>
     <string name="stress_level_medium">Medium</string>
     <string name="stress_level_high">High</string>
+
+    <!-- Auth -->
+    <string name="auth_welcome_back">Welcome back</string>
+    <string name="auth_create_account">Create your account</string>
+    <string name="auth_purpose">NoRu helps you notice stress patterns and respond with short, personalized practices.</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_name">First name</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_password_hint">At least 6 characters</string>
+    <string name="auth_login">Log in</string>
+    <string name="auth_signup">Sign up</string>
+    <string name="auth_no_account">New here?</string>
+    <string name="auth_have_account">Already with us?</string>
+    <string name="auth_error_invalid_input">Please enter your email and password.</string>
+    <string name="auth_error_invalid_signup">Please fill all fields. Password needs 6+ characters.</string>
+    <string name="auth_error_no_account">No account with that email.</string>
+    <string name="auth_error_wrong_password">Incorrect password.</string>
+    <string name="auth_error_email_taken">An account with that email already exists.</string>
+    <string name="auth_error_generic">Something went wrong. Try again.</string>
+    <string name="auth_log_out">Log out</string>
+
+    <!-- Suggestion reasons -->
+    <string name="reason_overwhelm">You\'ve felt overwhelmed lately — a short breathing reset can help.</string>
+    <string name="reason_focus">Trouble concentrating — a focus timer can settle your attention.</string>
+    <string name="reason_mood">A brief journal prompt can help you process today.</string>
+    <string name="reason_sleep">Bring yourself back to the present with a grounding exercise.</string>
+    <string name="reason_baseline">A gentle daily practice to keep your balance.</string>
+    <string name="featured_meta_breathe">5 min · Mindful breathing</string>
+    <string name="featured_meta_focus">25 min · Focus timer</string>
+    <string name="featured_meta_reflect">Journal prompt</string>
+    <string name="featured_meta_ground">5-4-3-2-1 grounding</string>
+
+    <!-- Practices (new) -->
+    <string name="practice_ground">Ground</string>
+    <string name="practice_ground_desc">Use your senses to come back to the present moment.</string>
+    <string name="practice_focus_full_desc">A 25-minute focus block. Pick a single task, start the timer, and put the phone down.</string>
+    <string name="practice_reflect_full_desc">Answer a short prompt to notice how today is landing for you.</string>
+    <string name="ground_step_see">5 things you can see</string>
+    <string name="ground_step_hear">4 things you can hear</string>
+    <string name="ground_step_touch">3 things you can touch</string>
+    <string name="ground_step_smell">2 things you can smell</string>
+    <string name="ground_step_taste">1 thing you can taste</string>
+    <string name="ground_done_title">Nicely done.</string>
+    <string name="ground_done_body">You\'re back in the present. Take one slow breath before you move on.</string>
+    <string name="ground_progress">%1$d of %2$d</string>
+    <string name="focus_default_duration">25:00</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_reset">Reset</string>
+    <string name="reflect_prompt_header">Today\'s prompt</string>
+    <string name="reflect_save">Save reflection</string>
+
+    <!-- Featured why -->
+    <string name="featured_why_format">Because %1$s</string>
 
     <!-- Misc -->
     <string name="back">Back</string>

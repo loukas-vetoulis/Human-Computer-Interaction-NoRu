@@ -10,6 +10,9 @@ public class JournalEntry {
     @PrimaryKey(autoGenerate = true)
     public long id;
 
+    @ColumnInfo(name = "user_id")
+    public long userId;
+
     @ColumnInfo(name = "timestamp")
     public long timestamp;
 

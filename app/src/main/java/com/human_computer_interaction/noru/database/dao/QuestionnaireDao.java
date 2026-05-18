@@ -14,12 +14,12 @@ public interface QuestionnaireDao {
     @Insert
     long insert(QuestionnaireSession session);
 
-    @Query("SELECT * FROM questionnaire_sessions ORDER BY timestamp DESC")
-    List<QuestionnaireSession> getAllSessions();
+    @Query("SELECT * FROM questionnaire_sessions WHERE user_id = :userId ORDER BY timestamp DESC")
+    List<QuestionnaireSession> getAllSessionsForUser(long userId);
 
-    @Query("SELECT * FROM questionnaire_sessions ORDER BY timestamp DESC LIMIT :limit")
-    List<QuestionnaireSession> getRecentSessions(int limit);
+    @Query("SELECT * FROM questionnaire_sessions WHERE user_id = :userId ORDER BY timestamp DESC LIMIT :limit")
+    List<QuestionnaireSession> getRecentSessionsForUser(long userId, int limit);
 
-    @Query("SELECT COUNT(*) FROM questionnaire_sessions")
-    int getTotalCount();
+    @Query("SELECT COUNT(*) FROM questionnaire_sessions WHERE user_id = :userId")
+    int getTotalCountForUser(long userId);
 }

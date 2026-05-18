@@ -13,6 +13,8 @@ import com.human_computer_interaction.noru.R;
 
 public class OnboardingPagerAdapter extends RecyclerView.Adapter<OnboardingPagerAdapter.SlideViewHolder> {
 
+    public static final int PAGE_COUNT = 3;
+
     private static final int[] TITLES = {
             R.string.onboarding_title_1,
             R.string.onboarding_title_2,
@@ -37,21 +39,24 @@ public class OnboardingPagerAdapter extends RecyclerView.Adapter<OnboardingPager
     public void onBindViewHolder(@NonNull SlideViewHolder holder, int position) {
         holder.title.setText(TITLES[position]);
         holder.description.setText(DESCRIPTIONS[position]);
+        holder.hero.setVisibility(position == 0 ? View.VISIBLE : View.INVISIBLE);
         holder.logo.setVisibility(position == 0 ? View.VISIBLE : View.INVISIBLE);
     }
 
     @Override
     public int getItemCount() {
-        return TITLES.length;
+        return PAGE_COUNT;
     }
 
     static class SlideViewHolder extends RecyclerView.ViewHolder {
+        final View hero;
         final ImageView logo;
         final TextView title;
         final TextView description;
 
         SlideViewHolder(@NonNull View itemView) {
             super(itemView);
+            hero = itemView.findViewById(R.id.heroBox);
             logo = itemView.findViewById(R.id.ivSlideLogo);
             title = itemView.findViewById(R.id.tvSlideTitle);
             description = itemView.findViewById(R.id.tvSlideDescription);

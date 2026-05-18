@@ -14,12 +14,12 @@ public interface JournalDao {
     @Insert
     long insert(JournalEntry entry);
 
-    @Query("SELECT * FROM journal_entries ORDER BY timestamp DESC")
-    List<JournalEntry> getAllEntries();
+    @Query("SELECT * FROM journal_entries WHERE user_id = :userId ORDER BY timestamp DESC")
+    List<JournalEntry> getAllEntriesForUser(long userId);
 
-    @Query("SELECT * FROM journal_entries ORDER BY timestamp DESC LIMIT :limit")
-    List<JournalEntry> getRecentEntries(int limit);
+    @Query("SELECT * FROM journal_entries WHERE user_id = :userId ORDER BY timestamp DESC LIMIT :limit")
+    List<JournalEntry> getRecentEntriesForUser(long userId, int limit);
 
-    @Query("SELECT COUNT(*) FROM journal_entries")
-    int getTotalCount();
+    @Query("SELECT COUNT(*) FROM journal_entries WHERE user_id = :userId")
+    int getTotalCountForUser(long userId);
 }

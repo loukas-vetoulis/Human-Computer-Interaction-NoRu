@@ -5,126 +5,338 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.human_computer_interaction.noru.database.AppDatabase;
+import com.human_computer_interaction.noru.database.entity.JournalEntry;
 import com.human_computer_interaction.noru.model.PracticeData;
+import com.human_computer_interaction.noru.model.PracticeType;
+import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
+import com.human_computer_interaction.noru.util.StressAnalyzer;
 
 import java.util.Locale;
+import java.util.Random;
 
 public class PracticeDetailActivity extends AppCompatActivity {
 
     private static final long BREATH_DURATION_MS = 4000L;
-
-    private View breathingCircle;
-    private TextView tvTimer;
-    private TextView tvBreathingHint;
-    private MaterialButton btnStartStop;
+    private static final long FOCUS_DEFAULT_MS = 25 * 60 * 1000L;
 
     private PracticeData practice;
-    private long totalDurationMs;
+    private long userId;
+    private long sessionDurationMs;
+
+    // Breathe
+    private View breathingCircle;
+    private TextView tvBreathTimer;
+    private TextView tvBreathHint;
+    private MaterialButton btnStartStop;
     private AnimatorSet breathingAnimator;
-    private CountDownTimer countDownTimer;
-    private boolean isRunning = false;
+    private CountDownTimer breatheTimer;
+    private boolean breatheRunning;
+
+    // Focus
+    private TextView tvFocusTimer;
+    private MaterialButton btnFocusStartPause;
+    private CountDownTimer focusTimer;
+    private long focusRemainingMs = FOCUS_DEFAULT_MS;
+    private boolean focusRunning;
+
+    // Ground
+    private static final int[] GROUND_TITLES = {
+            R.string.ground_step_see,
+            R.string.ground_step_hear,
+            R.string.ground_step_touch,
+            R.string.ground_step_smell,
+            R.string.ground_step_taste
+    };
+    private int groundStep;
+    private TextView tvGroundCount;
+    private TextView tvGroundTitle;
+    private TextView tvGroundBody;
+    private LinearLayout groundDots;
+    private MaterialButton btnGroundNext;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_practice_detail);
 
+        userId = new PreferenceManager(this).getCurrentUserId();
+
         String practiceId = getIntent().getStringExtra(HomeActivity.EXTRA_PRACTICE_ID);
         practice = PracticeData.getById(practiceId);
-        totalDurationMs = practice.durationMinutes * 60 * 1000L;
+        sessionDurationMs = practice.durationMinutes * 60 * 1000L;
 
         TextView tvName = findViewById(R.id.tvPracticeName);
         TextView tvMeta = findViewById(R.id.tvPracticeMeta);
         TextView tvDescription = findViewById(R.id.tvPracticeDescription);
-        breathingCircle = findViewById(R.id.breathingCircle);
-        tvTimer = findViewById(R.id.tvTimer);
-        tvBreathingHint = findViewById(R.id.tvBreathingHint);
-        btnStartStop = findViewById(R.id.btnStartStop);
         ImageButton btnBack = findViewById(R.id.btnBack);
+        FrameLayout contentHost = findViewById(R.id.contentHost);
 
         tvName.setText(practice.nameRes);
         tvMeta.setText(getString(R.string.min_format, practice.durationMinutes)
                 + "  ·  " + getString(practice.levelRes));
         tvDescription.setText(practice.descriptionRes);
-        tvTimer.setText(formatTime(totalDurationMs));
 
         btnBack.setOnClickListener(v -> finish());
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        switch (practice.type) {
+            case BREATHE:
+                inflater.inflate(R.layout.practice_content_breathe, contentHost, true);
+                bindBreathe();
+                break;
+            case GROUND:
+                inflater.inflate(R.layout.practice_content_ground, contentHost, true);
+                bindGround();
+                break;
+            case REFLECT:
+                inflater.inflate(R.layout.practice_content_reflect, contentHost, true);
+                bindReflect();
+                break;
+            case FOCUS:
+                inflater.inflate(R.layout.practice_content_focus, contentHost, true);
+                bindFocus();
+                break;
+        }
+    }
+
+    // -------- Breathe --------
+
+    private void bindBreathe() {
+        breathingCircle = findViewById(R.id.breathingCircle);
+        tvBreathTimer = findViewById(R.id.tvTimer);
+        tvBreathHint = findViewById(R.id.tvBreathingHint);
+        btnStartStop = findViewById(R.id.btnStartStop);
+
+        tvBreathTimer.setText(formatTime(sessionDurationMs));
         btnStartStop.setOnClickListener(v -> {
-            if (isRunning) {
-                stopPractice();
-            } else {
-                startPractice();
-            }
+            if (breatheRunning) stopBreathe();
+            else startBreathe();
         });
     }
 
-    private void startPractice() {
-        isRunning = true;
+    private void startBreathe() {
+        breatheRunning = true;
         btnStartStop.setText(R.string.stop);
         startBreathingAnimation();
-
-        countDownTimer = new CountDownTimer(totalDurationMs, 250) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-                tvTimer.setText(formatTime(millisUntilFinished));
-            }
-
-            @Override
-            public void onFinish() {
-                tvTimer.setText(formatTime(0));
-                new PreferenceManager(PracticeDetailActivity.this).incrementSessions();
-                stopPractice();
+        breatheTimer = new CountDownTimer(sessionDurationMs, 250) {
+            @Override public void onTick(long ms) { tvBreathTimer.setText(formatTime(ms)); }
+            @Override public void onFinish() {
+                tvBreathTimer.setText(formatTime(0));
+                if (userId != PreferenceManager.NO_USER) {
+                    new PreferenceManager(PracticeDetailActivity.this).incrementSessions(userId);
+                }
+                stopBreathe();
             }
         }.start();
     }
 
-    private void stopPractice() {
-        isRunning = false;
+    private void stopBreathe() {
+        breatheRunning = false;
         btnStartStop.setText(R.string.start);
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-            countDownTimer = null;
-        }
-        if (breathingAnimator != null) {
-            breathingAnimator.cancel();
-            breathingAnimator = null;
-        }
+        if (breatheTimer != null) { breatheTimer.cancel(); breatheTimer = null; }
+        if (breathingAnimator != null) { breathingAnimator.cancel(); breathingAnimator = null; }
         breathingCircle.setScaleX(1f);
         breathingCircle.setScaleY(1f);
-        tvBreathingHint.setText(R.string.breathe_in);
-        tvTimer.setText(formatTime(totalDurationMs));
+        tvBreathHint.setText(R.string.breathe_in);
+        tvBreathTimer.setText(formatTime(sessionDurationMs));
     }
 
     private void startBreathingAnimation() {
-        ObjectAnimator scaleX = ObjectAnimator.ofFloat(breathingCircle, "scaleX", 1f, 1.35f);
-        ObjectAnimator scaleY = ObjectAnimator.ofFloat(breathingCircle, "scaleY", 1f, 1.35f);
-        scaleX.setDuration(BREATH_DURATION_MS);
-        scaleY.setDuration(BREATH_DURATION_MS);
-        scaleX.setRepeatCount(ValueAnimator.INFINITE);
-        scaleY.setRepeatCount(ValueAnimator.INFINITE);
-        scaleX.setRepeatMode(ValueAnimator.REVERSE);
-        scaleY.setRepeatMode(ValueAnimator.REVERSE);
-        scaleX.setInterpolator(new AccelerateDecelerateInterpolator());
-        scaleY.setInterpolator(new AccelerateDecelerateInterpolator());
-
-        scaleX.addUpdateListener(animation -> {
-            float fraction = (float) animation.getAnimatedValue();
-            tvBreathingHint.setText(fraction > 1.18f ? R.string.breathe_out : R.string.breathe_in);
+        ObjectAnimator sx = ObjectAnimator.ofFloat(breathingCircle, "scaleX", 1f, 1.35f);
+        ObjectAnimator sy = ObjectAnimator.ofFloat(breathingCircle, "scaleY", 1f, 1.35f);
+        sx.setDuration(BREATH_DURATION_MS); sy.setDuration(BREATH_DURATION_MS);
+        sx.setRepeatCount(ValueAnimator.INFINITE); sy.setRepeatCount(ValueAnimator.INFINITE);
+        sx.setRepeatMode(ValueAnimator.REVERSE); sy.setRepeatMode(ValueAnimator.REVERSE);
+        sx.setInterpolator(new AccelerateDecelerateInterpolator());
+        sy.setInterpolator(new AccelerateDecelerateInterpolator());
+        sx.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            tvBreathHint.setText(f > 1.18f ? R.string.breathe_out : R.string.breathe_in);
         });
-
         breathingAnimator = new AnimatorSet();
-        breathingAnimator.playTogether(scaleX, scaleY);
+        breathingAnimator.playTogether(sx, sy);
         breathingAnimator.start();
     }
+
+    // -------- Ground (5-4-3-2-1) --------
+
+    private void bindGround() {
+        tvGroundCount = findViewById(R.id.tvGroundStepCount);
+        tvGroundTitle = findViewById(R.id.tvGroundTitle);
+        tvGroundBody = findViewById(R.id.tvGroundBody);
+        groundDots = findViewById(R.id.groundDots);
+        btnGroundNext = findViewById(R.id.btnGroundNext);
+
+        buildGroundDots();
+        groundStep = 0;
+        renderGroundStep();
+
+        btnGroundNext.setOnClickListener(v -> {
+            if (groundStep < GROUND_TITLES.length - 1) {
+                groundStep++;
+                renderGroundStep();
+            } else if (groundStep == GROUND_TITLES.length - 1) {
+                showGroundDone();
+                groundStep++;
+            } else {
+                if (userId != PreferenceManager.NO_USER) {
+                    new PreferenceManager(this).incrementSessions(userId);
+                }
+                finish();
+            }
+        });
+    }
+
+    private void buildGroundDots() {
+        groundDots.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < GROUND_TITLES.length; i++) {
+            View dot = new View(this);
+            int size = (int) (8 * density);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.rightMargin = (int) (8 * density);
+            dot.setLayoutParams(lp);
+            dot.setBackground(ContextCompat.getDrawable(this, R.drawable.dot_inactive));
+            groundDots.addView(dot);
+        }
+    }
+
+    private void renderGroundStep() {
+        tvGroundCount.setText(getString(R.string.ground_progress,
+                groundStep + 1, GROUND_TITLES.length));
+        tvGroundTitle.setText(GROUND_TITLES[groundStep]);
+        tvGroundBody.setText("");
+        btnGroundNext.setText(groundStep == GROUND_TITLES.length - 1 ? R.string.finish : R.string.next);
+        for (int i = 0; i < groundDots.getChildCount(); i++) {
+            View dot = groundDots.getChildAt(i);
+            dot.setBackground(ContextCompat.getDrawable(this,
+                    i <= groundStep ? R.drawable.dot_active : R.drawable.dot_inactive));
+            ViewGroup.LayoutParams lp = dot.getLayoutParams();
+            float density = getResources().getDisplayMetrics().density;
+            lp.width = (int) ((i <= groundStep ? 22 : 8) * density);
+            dot.setLayoutParams(lp);
+        }
+    }
+
+    private void showGroundDone() {
+        tvGroundCount.setText("");
+        tvGroundTitle.setText(R.string.ground_done_title);
+        tvGroundBody.setText(R.string.ground_done_body);
+        btnGroundNext.setText(R.string.finish);
+    }
+
+    // -------- Reflect --------
+
+    private static final int[] REFLECT_PROMPTS = {
+            R.string.q_mood_1, R.string.q_mood_2, R.string.q_overwhelm_1
+    };
+    private static final String[] REFLECT_TEXT_PROMPTS = {
+            "What is one small win today?",
+            "What drained you today?",
+            "Name one thing you’re grateful for right now.",
+            "What is taking up the most space in your mind?"
+    };
+
+    private void bindReflect() {
+        TextView tvPrompt = findViewById(R.id.tvReflectPrompt);
+        TextInputEditText et = findViewById(R.id.etReflectText);
+        MaterialButton btnSave = findViewById(R.id.btnReflectSave);
+
+        String prompt = REFLECT_TEXT_PROMPTS[new Random().nextInt(REFLECT_TEXT_PROMPTS.length)];
+        tvPrompt.setText(prompt);
+
+        btnSave.setOnClickListener(v -> {
+            String text = et.getText() == null ? "" : et.getText().toString().trim();
+            if (text.isEmpty()) { finish(); return; }
+            int stress = StressAnalyzer.analyze(text);
+            JournalEntry entry = new JournalEntry();
+            entry.userId = userId;
+            entry.timestamp = System.currentTimeMillis();
+            entry.text = prompt + "\n\n" + text;
+            entry.detectedStressLevel = stress;
+            DatabaseExecutor.run(() -> {
+                AppDatabase.getInstance(getApplicationContext()).journalDao().insert(entry);
+                DatabaseExecutor.runOnMainThread(() -> {
+                    Toast.makeText(this, getString(R.string.stress_detected_format,
+                            StressAnalyzer.getLevelLabel(stress)), Toast.LENGTH_SHORT).show();
+                    if (userId != PreferenceManager.NO_USER) {
+                        new PreferenceManager(this).incrementSessions(userId);
+                    }
+                    finish();
+                });
+            });
+        });
+    }
+
+    // -------- Focus (Pomodoro) --------
+
+    private void bindFocus() {
+        tvFocusTimer = findViewById(R.id.tvFocusTimer);
+        btnFocusStartPause = findViewById(R.id.btnFocusStartPause);
+        MaterialButton btnReset = findViewById(R.id.btnFocusReset);
+
+        focusRemainingMs = FOCUS_DEFAULT_MS;
+        renderFocusTime();
+
+        btnFocusStartPause.setOnClickListener(v -> {
+            if (focusRunning) pauseFocus();
+            else startFocus();
+        });
+        btnReset.setOnClickListener(v -> resetFocus());
+    }
+
+    private void startFocus() {
+        focusRunning = true;
+        btnFocusStartPause.setText(R.string.focus_pause);
+        focusTimer = new CountDownTimer(focusRemainingMs, 500) {
+            @Override public void onTick(long ms) { focusRemainingMs = ms; renderFocusTime(); }
+            @Override public void onFinish() {
+                focusRemainingMs = 0; renderFocusTime();
+                if (userId != PreferenceManager.NO_USER) {
+                    new PreferenceManager(PracticeDetailActivity.this).incrementSessions(userId);
+                }
+                focusRunning = false;
+                btnFocusStartPause.setText(R.string.start);
+            }
+        }.start();
+    }
+
+    private void pauseFocus() {
+        focusRunning = false;
+        btnFocusStartPause.setText(R.string.focus_resume);
+        if (focusTimer != null) { focusTimer.cancel(); focusTimer = null; }
+    }
+
+    private void resetFocus() {
+        if (focusTimer != null) { focusTimer.cancel(); focusTimer = null; }
+        focusRunning = false;
+        focusRemainingMs = FOCUS_DEFAULT_MS;
+        btnFocusStartPause.setText(R.string.start);
+        renderFocusTime();
+    }
+
+    private void renderFocusTime() {
+        tvFocusTimer.setText(formatTime(focusRemainingMs));
+    }
+
+    // -------- helpers --------
 
     private String formatTime(long millis) {
         long totalSeconds = millis / 1000;
@@ -136,7 +348,8 @@ public class PracticeDetailActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (countDownTimer != null) countDownTimer.cancel();
+        if (breatheTimer != null) breatheTimer.cancel();
         if (breathingAnimator != null) breathingAnimator.cancel();
+        if (focusTimer != null) focusTimer.cancel();
     }
 }
