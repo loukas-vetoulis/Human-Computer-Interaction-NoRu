@@ -5,7 +5,8 @@
       "Bash(Select-Object FullName)",
       "PowerShell($before = [math]::Round\\(\\(Get-PSDrive C\\).Free / 1GB, 2\\); Write-Host \"Free space before: $before GB\")",
       "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Loukas\\\\Desktop\\\\Academic\\\\SXOLI_WORK\\\\4th Year\\\\8th Semester\\\\Human-Computer Interaction\\\\Assigment\\\\4th Phase\\\\Human-Computer-Interaction-NoRu\" -Recurse -Name)",
-      "Bash(./gradlew assembleDebug)"
+      "Bash(./gradlew assembleDebug)",
+      "PowerShell(.\\\\gradlew.bat assembleDebug --no-daemon 2>&1 | Select-Object -Last 80)"
     ]
   }
 }

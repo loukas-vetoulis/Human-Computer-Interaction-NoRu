@@ -17,7 +17,10 @@ import com.human_computer_interaction.noru.questionnaire.Category;
 import com.human_computer_interaction.noru.questionnaire.QuestionMeta;
 import com.human_computer_interaction.noru.questionnaire.QuestionSelector;
 import com.human_computer_interaction.noru.suggestion.UserStressProfile;
+import com.human_computer_interaction.noru.gamification.Badge;
+import com.human_computer_interaction.noru.gamification.BadgeManager;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.DateKey;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 
 import org.json.JSONArray;
@@ -178,8 +181,35 @@ public class QuestionnaireActivity extends AppCompatActivity {
 
         DatabaseExecutor.run(() -> {
             AppDatabase.getInstance(getApplicationContext()).questionnaireDao().insert(session);
-            DatabaseExecutor.runOnMainThread(() -> goToJournal(true));
+            DatabaseExecutor.runOnMainThread(this::onCheckInSaved);
         });
+    }
+
+    private void onCheckInSaved() {
+        PreferenceManager prefs = new PreferenceManager(this);
+        prefs.setQuestionnaireComplete(userId, true);
+
+        String today = DateKey.today();
+        String lastStreakDate = prefs.getStreakLastDate(userId);
+        int streak = prefs.getStreakCount(userId);
+        if (today.equals(lastStreakDate)) {
+            // already counted today
+        } else if (DateKey.yesterday().equals(lastStreakDate)) {
+            streak = streak + 1;
+        } else {
+            streak = 1;
+        }
+        prefs.setStreakCount(userId, streak);
+        prefs.setStreakLastDate(userId, today);
+        prefs.setLastCheckInDate(userId, today);
+
+        BadgeManager.unlock(this, userId, Badge.FIRST_CHECKIN);
+        if (streak >= 3) BadgeManager.unlock(this, userId, Badge.STREAK_3);
+        if (streak >= 7) BadgeManager.unlock(this, userId, Badge.STREAK_7);
+        if (streak >= 14) BadgeManager.unlock(this, userId, Badge.STREAK_14);
+
+        startActivity(new Intent(this, JournalActivity.class));
+        finish();
     }
 
     private void goToJournal(boolean markComplete) {

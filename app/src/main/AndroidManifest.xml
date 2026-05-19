@@ -59,6 +59,10 @@
         <activity
             android:name=".PracticeDetailActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

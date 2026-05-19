@@ -17,6 +17,11 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.human_computer_interaction.noru.database.AppDatabase;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
+import com.human_computer_interaction.noru.gamification.Badge;
+import com.human_computer_interaction.noru.gamification.BadgeManager;
+import com.human_computer_interaction.noru.mood.MoodBand;
+import com.human_computer_interaction.noru.privacy.JournalPrivacy;
+import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
@@ -79,18 +84,32 @@ public class JournalActivity extends AppCompatActivity {
         }
 
         int stressLevel = StressAnalyzer.analyze(text);
+        long userId = new PreferenceManager(this).getCurrentUserId();
+        LastReflectMemory.put(userId, stressLevel);
+
+        MoodBand band = MoodBand.fromJournalLevel(stressLevel);
+        Toast.makeText(this, getString(R.string.mood_sensed_format, getString(band.labelRes)),
+                Toast.LENGTH_SHORT).show();
+
+        boolean savingEnabled = userId != PreferenceManager.NO_USER
+                && new JournalPrivacy(new PreferenceManager(this)).isSavingEnabled(userId);
+        if (!savingEnabled) {
+            goToHome();
+            return;
+        }
+
         JournalEntry entry = new JournalEntry();
-        entry.userId = new PreferenceManager(this).getCurrentUserId();
+        entry.userId = userId;
         entry.timestamp = System.currentTimeMillis();
         entry.text = text;
         entry.detectedStressLevel = stressLevel;
 
-        String levelLabel = StressAnalyzer.getLevelLabel(stressLevel);
-        Toast.makeText(this, getString(R.string.stress_detected_format, levelLabel), Toast.LENGTH_SHORT).show();
-
         DatabaseExecutor.run(() -> {
             AppDatabase.getInstance(getApplicationContext()).journalDao().insert(entry);
-            DatabaseExecutor.runOnMainThread(this::goToHome);
+            DatabaseExecutor.runOnMainThread(() -> {
+                BadgeManager.unlock(this, userId, Badge.FIRST_REFLECTION);
+                goToHome();
+            });
         });
     }
 

@@ -75,6 +75,20 @@
                     android:contentDescription="@string/notifications" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tvCheckInPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/check_in_done_pill"
+                android:textColor="@color/noru_green_900"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_badge_unlocked"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:layout_marginTop="14dp"
+                android:visibility="gone" />
+
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardFeatured"
                 android:layout_width="match_parent"

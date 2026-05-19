@@ -22,8 +22,12 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.human_computer_interaction.noru.database.AppDatabase;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
+import com.human_computer_interaction.noru.gamification.Badge;
+import com.human_computer_interaction.noru.gamification.BadgeManager;
 import com.human_computer_interaction.noru.model.PracticeData;
 import com.human_computer_interaction.noru.model.PracticeType;
+import com.human_computer_interaction.noru.privacy.JournalPrivacy;
+import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
@@ -141,6 +145,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
                 tvBreathTimer.setText(formatTime(0));
                 if (userId != PreferenceManager.NO_USER) {
                     new PreferenceManager(PracticeDetailActivity.this).incrementSessions(userId);
+                    BadgeManager.unlock(PracticeDetailActivity.this, userId, Badge.TRIED_BREATHE);
                 }
                 stopBreathe();
             }
@@ -198,6 +203,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
             } else {
                 if (userId != PreferenceManager.NO_USER) {
                     new PreferenceManager(this).incrementSessions(userId);
+                    BadgeManager.unlock(this, userId, Badge.TRIED_GROUND);
                 }
                 finish();
             }
@@ -266,6 +272,25 @@ public class PracticeDetailActivity extends AppCompatActivity {
             String text = et.getText() == null ? "" : et.getText().toString().trim();
             if (text.isEmpty()) { finish(); return; }
             int stress = StressAnalyzer.analyze(text);
+            LastReflectMemory.put(userId, stress);
+
+            Runnable afterSave = () -> {
+                if (userId != PreferenceManager.NO_USER) {
+                    new PreferenceManager(this).incrementSessions(userId);
+                    BadgeManager.unlock(this, userId, Badge.TRIED_REFLECT);
+                    BadgeManager.unlock(this, userId, Badge.FIRST_REFLECTION);
+                }
+                finish();
+            };
+
+            PreferenceManager prefs = new PreferenceManager(this);
+            boolean savingEnabled = userId != PreferenceManager.NO_USER
+                    && new JournalPrivacy(prefs).isSavingEnabled(userId);
+            if (!savingEnabled) {
+                afterSave.run();
+                return;
+            }
+
             JournalEntry entry = new JournalEntry();
             entry.userId = userId;
             entry.timestamp = System.currentTimeMillis();
@@ -273,14 +298,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
             entry.detectedStressLevel = stress;
             DatabaseExecutor.run(() -> {
                 AppDatabase.getInstance(getApplicationContext()).journalDao().insert(entry);
-                DatabaseExecutor.runOnMainThread(() -> {
-                    Toast.makeText(this, getString(R.string.stress_detected_format,
-                            StressAnalyzer.getLevelLabel(stress)), Toast.LENGTH_SHORT).show();
-                    if (userId != PreferenceManager.NO_USER) {
-                        new PreferenceManager(this).incrementSessions(userId);
-                    }
-                    finish();
-                });
+                DatabaseExecutor.runOnMainThread(afterSave);
             });
         });
     }
@@ -311,6 +329,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
                 focusRemainingMs = 0; renderFocusTime();
                 if (userId != PreferenceManager.NO_USER) {
                     new PreferenceManager(PracticeDetailActivity.this).incrementSessions(userId);
+                    BadgeManager.unlock(PracticeDetailActivity.this, userId, Badge.TRIED_FOCUS);
                 }
                 focusRunning = false;
                 btnFocusStartPause.setText(R.string.start);

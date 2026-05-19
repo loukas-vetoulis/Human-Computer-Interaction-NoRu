@@ -11,6 +11,7 @@ import com.human_computer_interaction.noru.auth.AuthActivity;
 import com.human_computer_interaction.noru.auth.AuthRepository;
 import com.human_computer_interaction.noru.database.entity.User;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.DateKey;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 
 public class SplashActivity extends AppCompatActivity {
@@ -41,10 +42,15 @@ public class SplashActivity extends AppCompatActivity {
                     launch(new Intent(this, AuthActivity.class));
                     return;
                 }
-                if (prefs.isOnboardingComplete(user.id)) {
-                    launch(new Intent(this, HomeActivity.class));
-                } else {
+                if (!prefs.isOnboardingComplete(user.id)) {
                     launch(new Intent(this, OnboardingActivity.class));
+                    return;
+                }
+                String today = DateKey.today();
+                if (!today.equals(prefs.getLastCheckInDate(user.id))) {
+                    launch(new Intent(this, QuestionnaireActivity.class));
+                } else {
+                    launch(new Intent(this, HomeActivity.class));
                 }
             });
         });

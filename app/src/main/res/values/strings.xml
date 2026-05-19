@@ -164,4 +164,80 @@
     <string name="back">Back</string>
     <string name="search">Search</string>
     <string name="notifications">Notifications</string>
+
+    <!-- Daily check-in pill -->
+    <string name="check_in_done_pill">Today\'s check-in ✓</string>
+
+    <!-- Mood bands -->
+    <string name="mood_calm">Calm</string>
+    <string name="mood_steady">Steady</string>
+    <string name="mood_stretched">Stretched</string>
+    <string name="mood_stormy">Stormy</string>
+    <string name="mood_calm_blurb">You\'re feeling at ease today. Hold onto this.</string>
+    <string name="mood_steady_blurb">You\'re in a balanced place. A gentle practice can keep you here.</string>
+    <string name="mood_stretched_blurb">Things feel a little heavy. Be kind with yourself.</string>
+    <string name="mood_stormy_blurb">A lot to carry today. One small practice can lighten the load.</string>
+    <string name="mood_sensed_format">Sensed mood: %1$s</string>
+    <string name="mood_history_title">Your last few days</string>
+
+    <!-- Streak blurbs -->
+    <string name="streak_blurb_zero">Each visit counts. See you tomorrow 🌱</string>
+    <string name="streak_blurb_one">A gentle start. Come back tomorrow to grow your streak.</string>
+    <string name="streak_blurb_many">You\'ve shown up %1$d days in a row. Lovely.</string>
+
+    <!-- Profile reframe -->
+    <string name="practices_completed">Practices completed</string>
+    <string name="reflections_written">Reflections written</string>
+    <string name="badges_title">Badges</string>
+
+    <!-- Badges -->
+    <string name="badge_first_checkin">First check-in</string>
+    <string name="badge_first_checkin_desc">Completed your first daily check-in.</string>
+    <string name="badge_streak_3">3 days strong</string>
+    <string name="badge_streak_3_desc">Three days in a row. Lovely.</string>
+    <string name="badge_streak_7">7 days strong</string>
+    <string name="badge_streak_7_desc">A full week of showing up.</string>
+    <string name="badge_streak_14">14 days strong</string>
+    <string name="badge_streak_14_desc">Two weeks of gentle consistency.</string>
+    <string name="badge_tried_breathe">Tried Breathe</string>
+    <string name="badge_tried_breathe_desc">You completed a breathing practice.</string>
+    <string name="badge_tried_ground">Tried Ground</string>
+    <string name="badge_tried_ground_desc">You completed a grounding practice.</string>
+    <string name="badge_tried_focus">Tried Focus</string>
+    <string name="badge_tried_focus_desc">You completed a focus session.</string>
+    <string name="badge_tried_reflect">Tried Reflect</string>
+    <string name="badge_tried_reflect_desc">You saved your first reflection.</string>
+    <string name="badge_first_reflection">First reflection</string>
+    <string name="badge_first_reflection_desc">You wrote down how you were feeling.</string>
+    <string name="badge_unlocked_format">New badge: %1$s 🌱</string>
+
+    <!-- Settings -->
+    <string name="settings_privacy_intro">Journal entries stay on this device. Locking adds an extra check before they can be read.</string>
+    <string name="settings_save_journal">Save my journal entries</string>
+    <string name="settings_save_journal_body">When off, reflections still inform today\'s suggestion but are not stored.</string>
+    <string name="settings_lock_journal">Lock journal with a 4-digit PIN</string>
+    <string name="settings_lock_journal_body">Adds a PIN before journal entries can be read.</string>
+    <string name="settings_change_pin">Change PIN</string>
+
+    <!-- PIN setup -->
+    <string name="pin_setup_title">Set your journal PIN</string>
+    <string name="pin_setup_body">Choose a 4-digit PIN. We\'ll ask for it whenever you open your journals.</string>
+    <string name="pin_setup_first">Enter PIN</string>
+    <string name="pin_setup_second">Confirm PIN</string>
+    <string name="pin_setup_save">Save</string>
+    <string name="pin_error_format">PIN must be 4 digits.</string>
+    <string name="pin_error_mismatch">PINs do not match.</string>
+
+    <!-- Journal lock -->
+    <string name="journal_locked_title">Your journal is locked</string>
+    <string name="journal_locked_body">Enter your 4-digit PIN to read your entries.</string>
+    <string name="journal_pin_hint">PIN</string>
+    <string name="journal_pin_wrong">Incorrect PIN. Try again.</string>
+    <string name="journal_unlock">Unlock</string>
+    <string name="journal_saving_off">Journal saving is off. Turn it on in Settings to keep your reflections.</string>
+
+    <!-- Journal-aware suggestion reasons -->
+    <string name="reason_journal_high">your words today carry a lot — let\'s slow the breath together.</string>
+    <string name="reason_journal_anxious">your reflection felt anxious — let\'s come back to the body.</string>
+    <string name="reason_journal_calm">today landed gently — a short prompt can help you hold onto it.</string>
 </resources>

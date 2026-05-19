@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.human_computer_interaction.noru.R;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
-import com.human_computer_interaction.noru.util.StressAnalyzer;
+import com.human_computer_interaction.noru.mood.MoodBand;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -43,26 +43,11 @@ public class JournalEntryAdapter extends RecyclerView.Adapter<JournalEntryAdapte
         holder.date.setText(dateFormat.format(new Date(entry.timestamp)));
         holder.text.setText(entry.text);
 
-        int colorRes;
-        int labelRes;
-        switch (entry.detectedStressLevel) {
-            case StressAnalyzer.LEVEL_HIGH:
-                colorRes = R.color.stress_high;
-                labelRes = R.string.stress_level_high;
-                break;
-            case StressAnalyzer.LEVEL_MEDIUM:
-                colorRes = R.color.stress_medium;
-                labelRes = R.string.stress_level_medium;
-                break;
-            default:
-                colorRes = R.color.stress_low;
-                labelRes = R.string.stress_level_low;
-                break;
-        }
-        holder.badge.setText(labelRes);
+        MoodBand band = MoodBand.fromJournalLevel(entry.detectedStressLevel);
+        holder.badge.setText(band.labelRes);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(100f);
-        bg.setColor(ContextCompat.getColor(holder.itemView.getContext(), colorRes));
+        bg.setColor(ContextCompat.getColor(holder.itemView.getContext(), band.colorRes));
         holder.badge.setBackground(bg);
     }
 

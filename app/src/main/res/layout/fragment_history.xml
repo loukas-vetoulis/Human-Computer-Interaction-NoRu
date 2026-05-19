@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/stress_history"
+            android:text="@string/mood_history_title"
             android:textAppearance="@style/TextAppearance.NoRu.Display" />
 
         <com.google.android.material.card.MaterialCardView
@@ -29,11 +29,35 @@
             app:strokeColor="@color/noru_mint_200"
             app:cardBackgroundColor="@color/noru_surface">
 
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/stressChart"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:padding="12dp" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:id="@+id/moodRibbon"
+                    android:layout_width="match_parent"
+                    android:layout_height="32dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/tvMoodLatestLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/noru_ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="12dp" />
+
+                <TextView
+                    android:id="@+id/tvMoodLatestBlurb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/noru_muted"
+                    android:textSize="13sp"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
@@ -53,6 +77,76 @@
             android:text="@string/journal_entries"
             android:textAppearance="@style/TextAppearance.NoRu.Title"
             android:layout_marginTop="28dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardJournalLock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:visibility="gone"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="1dp"
+            app:strokeColor="@color/noru_mint_200"
+            app:cardBackgroundColor="@color/noru_surface">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/journal_locked_title"
+                    android:textColor="@color/noru_ink"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/journal_locked_body"
+                    android:textColor="@color/noru_muted"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:boxStrokeColor="@color/noru_green_700"
+                    app:boxBackgroundColor="@color/noru_surface">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etJournalPin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/journal_pin_hint"
+                        android:inputType="numberPassword"
+                        android:maxLength="4" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/tvJournalPinError"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/journal_pin_wrong"
+                    android:textColor="@color/stress_high"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    android:layout_marginTop="6dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnJournalUnlock"
+                    style="@style/Widget.NoRu.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:text="@string/journal_unlock"
+                    android:layout_marginTop="10dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/tvNoJournals"
