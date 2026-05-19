@@ -41,11 +41,17 @@ public class UserStressProfile {
     }
 
     public void blendIn(Map<Category, Double> sessionAverages) {
+        blendIn(sessionAverages, BLEND_NEW);
+    }
+
+    public void blendIn(Map<Category, Double> sessionAverages, double incomingWeight) {
+        double clamped = Math.max(0.0, Math.min(1.0, incomingWeight));
+        double oldWeight = 1.0 - clamped;
         for (Category c : Category.values()) {
             Double current = averages.get(c);
             Double incoming = sessionAverages.get(c);
             if (incoming == null) continue;
-            averages.put(c, BLEND_OLD * current + BLEND_NEW * incoming);
+            averages.put(c, oldWeight * current + clamped * incoming);
         }
     }
 

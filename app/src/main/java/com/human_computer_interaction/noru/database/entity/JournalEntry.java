@@ -22,6 +22,9 @@ public class JournalEntry {
     @ColumnInfo(name = "detected_stress_level")
     public int detectedStressLevel;
 
+    @ColumnInfo(name = "archived", defaultValue = "0")
+    public boolean archived;
+
     public JournalEntry() {
     }
 }

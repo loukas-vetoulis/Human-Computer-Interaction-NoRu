@@ -15,16 +15,27 @@ import com.human_computer_interaction.noru.fragment.ProfileFragment;
 public class HomeActivity extends AppCompatActivity {
 
     public static final String EXTRA_PRACTICE_ID = "practice_id";
+    public static final String EXTRA_JUST_CHECKED_IN = "just_checked_in";
+
+    private BottomNavigationView bottomNav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        bottomNav = findViewById(R.id.bottomNav);
 
         if (savedInstanceState == null) {
-            replaceFragment(new HomeFragment());
+            boolean justCheckedIn = getIntent() != null
+                    && getIntent().getBooleanExtra(EXTRA_JUST_CHECKED_IN, false);
+            HomeFragment home = new HomeFragment();
+            if (justCheckedIn) {
+                Bundle args = new Bundle();
+                args.putBoolean(EXTRA_JUST_CHECKED_IN, true);
+                home.setArguments(args);
+            }
+            replaceFragment(home);
         }
 
         bottomNav.setOnItemSelectedListener(item -> {
@@ -51,6 +62,10 @@ public class HomeActivity extends AppCompatActivity {
                 .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
                 .commit();
+    }
+
+    public void selectTab(int menuItemId) {
+        if (bottomNav != null) bottomNav.setSelectedItemId(menuItemId);
     }
 
     public static Intent practiceDetailIntent(android.content.Context context, String practiceId) {

@@ -2,8 +2,10 @@ package com.human_computer_interaction.noru.adapter;
 
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -21,12 +23,34 @@ import java.util.Locale;
 
 public class JournalEntryAdapter extends RecyclerView.Adapter<JournalEntryAdapter.EntryViewHolder> {
 
+    public interface OnEntryAction {
+        void onArchive(JournalEntry entry);
+        void onRestore(JournalEntry entry);
+    }
+
+    public interface OnEntryClick {
+        void onOpen(JournalEntry entry);
+    }
+
     private final List<JournalEntry> entries;
+    private final OnEntryAction actionListener;
+    private OnEntryClick clickListener;
+    private final boolean archivedList;
     private final SimpleDateFormat dateFormat =
             new SimpleDateFormat("MMM d, yyyy · HH:mm", Locale.getDefault());
 
     public JournalEntryAdapter(List<JournalEntry> entries) {
+        this(entries, null, false);
+    }
+
+    public JournalEntryAdapter(List<JournalEntry> entries, OnEntryAction listener, boolean archivedList) {
         this.entries = entries;
+        this.actionListener = listener;
+        this.archivedList = archivedList;
+    }
+
+    public void setOnEntryClick(OnEntryClick listener) {
+        this.clickListener = listener;
     }
 
     @NonNull
@@ -49,6 +73,30 @@ public class JournalEntryAdapter extends RecyclerView.Adapter<JournalEntryAdapte
         bg.setCornerRadius(100f);
         bg.setColor(ContextCompat.getColor(holder.itemView.getContext(), band.colorRes));
         holder.badge.setBackground(bg);
+
+        holder.itemView.setOnClickListener(v -> {
+            if (clickListener != null) clickListener.onOpen(entry);
+        });
+
+        if (actionListener != null) {
+            holder.itemView.setOnLongClickListener(v -> {
+                PopupMenu menu = new PopupMenu(v.getContext(), v);
+                if (archivedList) {
+                    menu.getMenu().add(0, 1, 0, R.string.journal_action_restore);
+                } else {
+                    menu.getMenu().add(0, 2, 0, R.string.journal_action_archive);
+                }
+                menu.setOnMenuItemClickListener((MenuItem item) -> {
+                    if (item.getItemId() == 1) actionListener.onRestore(entry);
+                    else if (item.getItemId() == 2) actionListener.onArchive(entry);
+                    return true;
+                });
+                menu.show();
+                return true;
+            });
+        } else {
+            holder.itemView.setOnLongClickListener(null);
+        }
     }
 
     @Override

@@ -167,6 +167,15 @@
 
     <!-- Daily check-in pill -->
     <string name="check_in_done_pill">Today\'s check-in ✓</string>
+    <string name="featured_updated_today">Updated for how you\'re feeling today.</string>
+
+    <!-- Practice duration chips -->
+    <string name="breathe_chip_3">3 min</string>
+    <string name="breathe_chip_5">5 min</string>
+    <string name="breathe_chip_10">10 min</string>
+    <string name="focus_chip_15">15 min</string>
+    <string name="focus_chip_25">25 min</string>
+    <string name="focus_chip_45">45 min</string>
 
     <!-- Mood bands -->
     <string name="mood_calm">Calm</string>
@@ -189,6 +198,9 @@
     <string name="practices_completed">Practices completed</string>
     <string name="reflections_written">Reflections written</string>
     <string name="badges_title">Badges</string>
+    <string name="badges_count_format">%1$d / %2$d</string>
+    <string name="badges_summary_format">You\'ve earned %1$d of %2$d badges.</string>
+    <string name="badges_see_all">See all badges →</string>
 
     <!-- Badges -->
     <string name="badge_first_checkin">First check-in</string>
@@ -210,6 +222,11 @@
     <string name="badge_first_reflection">First reflection</string>
     <string name="badge_first_reflection_desc">You wrote down how you were feeling.</string>
     <string name="badge_unlocked_format">New badge: %1$s 🌱</string>
+    <string name="badge_progress_streak_format">%1$d/%2$d days</string>
+    <string name="badge_progress_try_format">Try %1$s</string>
+    <string name="badge_progress_first_reflection">Write your first reflection</string>
+    <string name="badge_progress_first_checkin">Complete today\'s check-in</string>
+    <string name="streak_next_milestone_format">%1$d more day(s) for %2$s 🌱</string>
 
     <!-- Settings -->
     <string name="settings_privacy_intro">Journal entries stay on this device. Locking adds an extra check before they can be read.</string>
@@ -218,13 +235,32 @@
     <string name="settings_lock_journal">Lock journal with a 4-digit PIN</string>
     <string name="settings_lock_journal_body">Adds a PIN before journal entries can be read.</string>
     <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_pin_section">Journal PIN</string>
+    <string name="settings_pin_status_set">PIN ●●●● set</string>
+    <string name="settings_pin_status_unset">PIN: not set</string>
+    <string name="settings_pin_set">Set PIN</string>
+    <string name="settings_pin_change">Change PIN</string>
+    <string name="settings_pin_remove">Remove PIN</string>
+    <string name="settings_pin_remove_confirm_title">Remove the journal lock?</string>
+    <string name="settings_pin_remove_confirm_body">Anyone with your phone will be able to read your journal entries. You can set a new PIN later.</string>
+    <string name="settings_pin_saved_toast">PIN saved.</string>
+    <string name="settings_pin_removed_toast">PIN removed.</string>
+    <string name="settings_save_on_toast">Saving on — entries will be stored.</string>
+    <string name="settings_save_off_toast">Saving off — entries won\'t be stored.</string>
+    <string name="pin_prompt_title">A little lock for your thoughts</string>
+    <string name="pin_prompt_body">If you\'d like, add 4 digits so your reflections stay just for you. Stored only on this phone.</string>
+    <string name="pin_prompt_set">Set up PIN</string>
+    <string name="pin_prompt_later">Not now</string>
 
     <!-- PIN setup -->
-    <string name="pin_setup_title">Set your journal PIN</string>
-    <string name="pin_setup_body">Choose a 4-digit PIN. We\'ll ask for it whenever you open your journals.</string>
+    <string name="pin_setup_title">A little lock for your thoughts</string>
+    <string name="pin_setup_body">Choose 4 digits you\'ll remember.</string>
     <string name="pin_setup_first">Enter PIN</string>
     <string name="pin_setup_second">Confirm PIN</string>
-    <string name="pin_setup_save">Save</string>
+    <string name="pin_setup_save">Save my PIN</string>
+    <string name="pin_setup_cancel">Maybe later</string>
+    <string name="pin_setup_reassure">Choose 4 digits you\'ll remember. Just for you — we\'ll ask for them when you open your journal.</string>
+    <string name="pin_setup_footer">Stored only on this phone. Never sent anywhere.</string>
     <string name="pin_error_format">PIN must be 4 digits.</string>
     <string name="pin_error_mismatch">PINs do not match.</string>
 
@@ -235,6 +271,39 @@
     <string name="journal_pin_wrong">Incorrect PIN. Try again.</string>
     <string name="journal_unlock">Unlock</string>
     <string name="journal_saving_off">Journal saving is off. Turn it on in Settings to keep your reflections.</string>
+    <string name="journal_action_archive">Move to archive</string>
+    <string name="journal_action_restore">Restore</string>
+    <string name="settings_view_journals">View my journals</string>
+    <string name="settings_archived_journals">Archived journals</string>
+    <string name="archived_empty">No archived journals.</string>
+    <string name="archived_journals_title">Archived journals</string>
+    <string name="my_journals_title">My journals</string>
+    <string name="journal_archived_toast">Moved to archive.</string>
+    <string name="journal_restored_toast">Restored.</string>
+    <string name="journal_entry_title">Reflection</string>
+
+    <!-- Day detail sheet -->
+    <string name="day_detail_suggestion">What NoRu suggested</string>
+    <string name="day_detail_journal">Your reflection</string>
+    <string name="day_detail_read_full">Read full</string>
+    <string name="day_detail_suggestion_format">%1$s · because %2$s</string>
+
+    <!-- General tips -->
+    <string name="tip_label">A small tip for you</string>
+    <string name="tip_default">A glass of water and three slow breaths can reset a stuck moment.</string>
+    <string name="tip_calm_morning">A short stretch by the window can carry your calm into the day.</string>
+    <string name="tip_calm_afternoon">If you can, step outside for two minutes. Daylight is free medicine.</string>
+    <string name="tip_calm_evening">Dim the lights an hour before bed — your sleep will thank you.</string>
+    <string name="tip_overwhelm_general">Pick the smallest next step. Just one. That\'s enough for now.</string>
+    <string name="tip_overwhelm_evening">Write down three things you can leave for tomorrow. Permission granted.</string>
+    <string name="tip_focus_morning">A short walk before you start work can clear the static.</string>
+    <string name="tip_focus_general">Put your phone in another room for 25 minutes. See what shifts.</string>
+    <string name="tip_mood_general">Text one person you trust. Connection is a quiet kind of help.</string>
+    <string name="tip_mood_evening">A warm shower and a slow exhale can soften a heavy day.</string>
+    <string name="tip_sleep_general">Caffeine after 2pm can quietly steal tonight\'s sleep.</string>
+    <string name="tip_sleep_evening">Try going to bed 30 minutes earlier than usual tonight.</string>
+    <string name="tip_journal_high_general">If your chest feels tight, try the 4-7-8 breath. Three rounds is enough.</string>
+    <string name="tip_journal_high_evening">A short walk outside, even at night, can release what\'s held in.</string>
 
     <!-- Journal-aware suggestion reasons -->
     <string name="reason_journal_high">your words today carry a lot — let\'s slow the breath together.</string>

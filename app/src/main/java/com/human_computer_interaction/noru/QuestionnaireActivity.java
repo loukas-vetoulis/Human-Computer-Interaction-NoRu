@@ -2,6 +2,9 @@ package com.human_computer_interaction.noru;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
@@ -22,6 +25,7 @@ import com.human_computer_interaction.noru.gamification.BadgeManager;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.DateKey;
 import com.human_computer_interaction.noru.util.PreferenceManager;
+import com.human_computer_interaction.noru.util.Transitions;
 
 import org.json.JSONArray;
 
@@ -45,6 +49,15 @@ public class QuestionnaireActivity extends AppCompatActivity {
     private RadioButton[] options;
 
     private long userId;
+    private boolean advancing;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private static final long AUTO_ADVANCE_DELAY_MS = 220L;
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,9 +87,23 @@ public class QuestionnaireActivity extends AppCompatActivity {
         };
 
         radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
-            boolean any = checkedId != -1;
-            btnContinue.setEnabled(any);
-            btnContinue.setAlpha(any ? 1f : 0.4f);
+            if (advancing) return;
+            int selected = getSelectedIndex();
+            if (selected < 0) return;
+            answers[currentStep] = selected;
+
+            boolean isLast = currentStep == questions.size() - 1;
+            if (isLast) {
+                btnContinue.setVisibility(View.VISIBLE);
+                btnContinue.setEnabled(true);
+                btnContinue.setAlpha(1f);
+            } else {
+                advancing = true;
+                handler.postDelayed(() -> {
+                    advancing = false;
+                    showQuestion(currentStep + 1);
+                }, AUTO_ADVANCE_DELAY_MS);
+            }
         });
 
         btnContinue.setOnClickListener(v -> onContinueClicked());
@@ -100,18 +127,27 @@ public class QuestionnaireActivity extends AppCompatActivity {
 
     private void showQuestion(int step) {
         currentStep = step;
+        advancing = true;
         tvProgress.setText(getString(R.string.step_format, step + 1, questions.size()));
         progressBar.setProgress(step + 1);
         tvQuestion.setText(questions.get(step).stringRes);
         radioGroup.clearCheck();
-        btnContinue.setEnabled(false);
-        btnContinue.setAlpha(0.4f);
+
+        boolean isLast = step == questions.size() - 1;
+        btnContinue.setText(R.string.finish);
+        if (isLast) {
+            boolean hasAnswer = answers[step] >= 0 && answers[step] < options.length;
+            btnContinue.setVisibility(View.VISIBLE);
+            btnContinue.setEnabled(hasAnswer);
+            btnContinue.setAlpha(hasAnswer ? 1f : 0.4f);
+        } else {
+            btnContinue.setVisibility(View.INVISIBLE);
+        }
 
         if (answers[step] >= 0 && answers[step] < options.length) {
             options[answers[step]].setChecked(true);
         }
-
-        btnContinue.setText(step == questions.size() - 1 ? R.string.finish : R.string.continue_btn);
+        advancing = false;
     }
 
     private int getSelectedIndex() {
@@ -176,7 +212,7 @@ public class QuestionnaireActivity extends AppCompatActivity {
 
         PreferenceManager prefs = new PreferenceManager(this);
         UserStressProfile profile = UserStressProfile.load(prefs, userId);
-        profile.blendIn(avgs);
+        profile.blendIn(avgs, 0.75);
         profile.save(prefs, userId);
 
         DatabaseExecutor.run(() -> {
@@ -208,7 +244,10 @@ public class QuestionnaireActivity extends AppCompatActivity {
         if (streak >= 7) BadgeManager.unlock(this, userId, Badge.STREAK_7);
         if (streak >= 14) BadgeManager.unlock(this, userId, Badge.STREAK_14);
 
-        startActivity(new Intent(this, JournalActivity.class));
+        Intent intent = new Intent(this, JournalActivity.class);
+        intent.putExtra(JournalActivity.EXTRA_JUST_CHECKED_IN, true);
+        startActivity(intent);
+        Transitions.applyFade(this);
         finish();
     }
 
@@ -217,6 +256,7 @@ public class QuestionnaireActivity extends AppCompatActivity {
             new PreferenceManager(this).setQuestionnaireComplete(userId, true);
         }
         startActivity(new Intent(this, JournalActivity.class));
+        Transitions.applyFade(this);
         finish();
     }
 }

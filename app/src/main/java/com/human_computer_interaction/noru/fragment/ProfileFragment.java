@@ -26,6 +26,7 @@ import com.human_computer_interaction.noru.gamification.Badge;
 import com.human_computer_interaction.noru.gamification.BadgeManager;
 import com.human_computer_interaction.noru.gamification.StreakIcons;
 import com.human_computer_interaction.noru.privacy.JournalPrivacy;
+import com.human_computer_interaction.noru.privacy.JournalUnlockSession;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 
@@ -48,10 +49,13 @@ public class ProfileFragment extends Fragment {
         ImageView ivStreak = view.findViewById(R.id.ivStreakIcon);
         TextView tvStreakCount = view.findViewById(R.id.tvStreakCount);
         TextView tvStreakBlurb = view.findViewById(R.id.tvStreakBlurb);
+        TextView tvStreakNext = view.findViewById(R.id.tvStreakNext);
         TextView tvTotalSessions = view.findViewById(R.id.tvTotalSessions);
         TextView tvJournalCount = view.findViewById(R.id.tvJournalCount);
         View cardReflections = view.findViewById(R.id.cardReflections);
-        LinearLayout badgesRow = view.findViewById(R.id.badgesRow);
+        View cardBadgesPreview = view.findViewById(R.id.cardBadgesPreview);
+        TextView tvBadgesCount = view.findViewById(R.id.tvBadgesCount);
+        LinearLayout badgesPreviewRow = view.findViewById(R.id.badgesPreviewRow);
         MaterialButton btnSettings = view.findViewById(R.id.btnSettings);
         MaterialButton btnLogout = view.findViewById(R.id.btnLogout);
 
@@ -62,13 +66,28 @@ public class ProfileFragment extends Fragment {
         tvStreakCount.setText(String.valueOf(streak));
         ivStreak.setImageResource(StreakIcons.forCount(streak));
         tvStreakBlurb.setText(streakBlurb(streak));
+        Badge nextMilestone = Badge.nextStreakMilestone(streak);
+        if (nextMilestone != null) {
+            int target = (nextMilestone == Badge.STREAK_3) ? 3
+                    : (nextMilestone == Badge.STREAK_7) ? 7 : 14;
+            tvStreakNext.setVisibility(View.VISIBLE);
+            tvStreakNext.setText(getString(R.string.streak_next_milestone_format,
+                    target - streak, getString(nextMilestone.titleRes)));
+        } else {
+            tvStreakNext.setVisibility(View.GONE);
+        }
 
         tvTotalSessions.setText(String.valueOf(prefs.getTotalSessions(userId)));
 
         boolean journalingOn = new JournalPrivacy(prefs).isSavingEnabled(userId);
         cardReflections.setVisibility(journalingOn ? View.VISIBLE : View.GONE);
 
-        renderBadges(badgesRow, BadgeManager.getUnlocked(prefs, userId));
+        Set<Badge> unlocked = BadgeManager.getUnlocked(prefs, userId);
+        tvBadgesCount.setText(getString(R.string.badges_count_format, unlocked.size(), Badge.values().length));
+        renderBadgesPreview(badgesPreviewRow, unlocked);
+        cardBadgesPreview.setOnClickListener(v ->
+                startActivity(new android.content.Intent(requireContext(),
+                        com.human_computer_interaction.noru.BadgesActivity.class)));
 
         if (userId != PreferenceManager.NO_USER) {
             AuthRepository repo = new AuthRepository(requireContext());
@@ -90,6 +109,7 @@ public class ProfileFragment extends Fragment {
                 startActivity(new Intent(requireContext(), SettingsActivity.class)));
 
         btnLogout.setOnClickListener(v -> {
+            JournalUnlockSession.clearAll();
             prefs.clearSession();
             Intent intent = new Intent(requireContext(), AuthActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -110,28 +130,90 @@ public class ProfileFragment extends Fragment {
         return getString(R.string.streak_blurb_many, streak);
     }
 
-    private void renderBadges(LinearLayout row, Set<Badge> unlocked) {
+    private void renderBadgesPreview(LinearLayout row, Set<Badge> unlocked) {
         row.removeAllViews();
         float density = getResources().getDisplayMetrics().density;
+        int shown = 0;
+        int maxShown = 5;
         Badge[] all = Badge.values();
-        for (int i = 0; i < all.length; i++) {
-            Badge b = all[i];
+        for (Badge b : all) {
+            if (!unlocked.contains(b)) continue;
+            if (shown >= maxShown) break;
+            row.addView(buildPreviewIcon(b, true, density, shown > 0));
+            shown++;
+        }
+        for (Badge b : all) {
+            if (shown >= maxShown) break;
+            if (unlocked.contains(b)) continue;
+            row.addView(buildPreviewIcon(b, false, density, shown > 0));
+            shown++;
+        }
+    }
+
+    private View buildPreviewIcon(Badge b, boolean isUnlocked, float density, boolean addMargin) {
+        android.widget.ImageView iv = new android.widget.ImageView(requireContext());
+        iv.setImageResource(b.iconRes);
+        iv.setAlpha(isUnlocked ? 1f : 0.3f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                (int) (36 * density), (int) (36 * density));
+        if (addMargin) lp.leftMargin = (int) (10 * density);
+        iv.setLayoutParams(lp);
+        return iv;
+    }
+
+    private void renderBadgesUNUSED(LinearLayout container, Set<Badge> unlocked) {
+        container.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        long userId = new PreferenceManager(requireContext()).getCurrentUserId();
+        Badge[] all = Badge.values();
+        for (Badge b : all) {
             boolean isUnlocked = unlocked.contains(b);
-            TextView chip = new TextView(requireContext());
-            chip.setText(b.titleRes);
-            chip.setTextSize(12f);
-            chip.setBackgroundResource(isUnlocked ? R.drawable.bg_badge_unlocked : R.drawable.bg_badge_locked);
-            chip.setTextColor(ContextCompat.getColor(requireContext(),
+
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (10 * density), (int) (10 * density),
+                    (int) (10 * density), (int) (10 * density));
+            row.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            TextView icon = new TextView(requireContext());
+            icon.setText(isUnlocked ? "✓" : "○");
+            icon.setTextSize(18f);
+            icon.setTextColor(ContextCompat.getColor(requireContext(),
                     isUnlocked ? R.color.noru_green_900 : R.color.noru_muted));
-            chip.setPadding((int) (12 * density), (int) (6 * density),
-                    (int) (12 * density), (int) (6 * density));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.leftMargin = (int) (8 * density);
-            chip.setLayoutParams(lp);
-            chip.setOnClickListener(v -> Toast.makeText(requireContext(),
-                    b.descriptionRes, Toast.LENGTH_SHORT).show());
-            row.addView(chip);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(
+                    (int) (24 * density), LinearLayout.LayoutParams.WRAP_CONTENT);
+            iconLp.rightMargin = (int) (12 * density);
+            icon.setLayoutParams(iconLp);
+            row.addView(icon);
+
+            LinearLayout textCol = new LinearLayout(requireContext());
+            textCol.setOrientation(LinearLayout.VERTICAL);
+            textCol.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView title = new TextView(requireContext());
+            title.setText(b.titleRes);
+            title.setTextSize(14f);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            title.setTextColor(ContextCompat.getColor(requireContext(),
+                    isUnlocked ? R.color.noru_ink : R.color.noru_muted));
+            textCol.addView(title);
+
+            TextView hint = new TextView(requireContext());
+            hint.setTextSize(12f);
+            hint.setTextColor(ContextCompat.getColor(requireContext(), R.color.noru_muted));
+            if (isUnlocked) {
+                hint.setText(b.descriptionRes);
+            } else {
+                hint.setText(b.progressHint(requireContext(), userId));
+            }
+            textCol.addView(hint);
+
+            row.addView(textCol);
+            container.addView(row);
         }
     }
 }

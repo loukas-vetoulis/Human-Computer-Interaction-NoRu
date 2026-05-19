@@ -15,6 +15,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -49,16 +52,20 @@ public class PracticeDetailActivity extends AppCompatActivity {
     private TextView tvBreathTimer;
     private TextView tvBreathHint;
     private MaterialButton btnStartStop;
+    private ChipGroup chipsBreathe;
     private AnimatorSet breathingAnimator;
     private CountDownTimer breatheTimer;
     private boolean breatheRunning;
+    private int breatheMinutes;
 
     // Focus
     private TextView tvFocusTimer;
     private MaterialButton btnFocusStartPause;
+    private ChipGroup chipsFocus;
     private CountDownTimer focusTimer;
     private long focusRemainingMs = FOCUS_DEFAULT_MS;
     private boolean focusRunning;
+    private int focusMinutes = 25;
 
     // Ground
     private static final int[] GROUND_TITLES = {
@@ -127,17 +134,57 @@ public class PracticeDetailActivity extends AppCompatActivity {
         tvBreathTimer = findViewById(R.id.tvTimer);
         tvBreathHint = findViewById(R.id.tvBreathingHint);
         btnStartStop = findViewById(R.id.btnStartStop);
+        chipsBreathe = findViewById(R.id.chipsDuration);
 
-        tvBreathTimer.setText(formatTime(sessionDurationMs));
+        int saved = userId == PreferenceManager.NO_USER ? practice.durationMinutes
+                : new PreferenceManager(this).getPracticeDurationMin(userId, practice.id, practice.durationMinutes);
+        breatheMinutes = saved;
+        applyBreatheDuration(saved);
+        selectBreatheChip(saved);
+
+        chipsBreathe.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (breatheRunning || checkedIds.isEmpty()) return;
+            int id = checkedIds.get(0);
+            int minutes = breatheMinutes;
+            if (id == R.id.chipBreathe3) minutes = 3;
+            else if (id == R.id.chipBreathe5) minutes = 5;
+            else if (id == R.id.chipBreathe10) minutes = 10;
+            breatheMinutes = minutes;
+            applyBreatheDuration(minutes);
+            if (userId != PreferenceManager.NO_USER) {
+                new PreferenceManager(this).setPracticeDurationMin(userId, practice.id, minutes);
+            }
+        });
+
         btnStartStop.setOnClickListener(v -> {
             if (breatheRunning) stopBreathe();
             else startBreathe();
         });
     }
 
+    private void applyBreatheDuration(int minutes) {
+        sessionDurationMs = minutes * 60 * 1000L;
+        tvBreathTimer.setText(formatTime(sessionDurationMs));
+    }
+
+    private void selectBreatheChip(int minutes) {
+        int chipId;
+        if (minutes <= 3) chipId = R.id.chipBreathe3;
+        else if (minutes <= 5) chipId = R.id.chipBreathe5;
+        else chipId = R.id.chipBreathe10;
+        ((Chip) chipsBreathe.findViewById(chipId)).setChecked(true);
+    }
+
+    private void setBreatheChipsEnabled(boolean enabled) {
+        for (int i = 0; i < chipsBreathe.getChildCount(); i++) {
+            chipsBreathe.getChildAt(i).setEnabled(enabled);
+        }
+    }
+
     private void startBreathe() {
         breatheRunning = true;
         btnStartStop.setText(R.string.stop);
+        setBreatheChipsEnabled(false);
         startBreathingAnimation();
         breatheTimer = new CountDownTimer(sessionDurationMs, 250) {
             @Override public void onTick(long ms) { tvBreathTimer.setText(formatTime(ms)); }
@@ -155,6 +202,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
     private void stopBreathe() {
         breatheRunning = false;
         btnStartStop.setText(R.string.start);
+        setBreatheChipsEnabled(true);
         if (breatheTimer != null) { breatheTimer.cancel(); breatheTimer = null; }
         if (breathingAnimator != null) { breathingAnimator.cancel(); breathingAnimator = null; }
         breathingCircle.setScaleX(1f);
@@ -309,9 +357,29 @@ public class PracticeDetailActivity extends AppCompatActivity {
         tvFocusTimer = findViewById(R.id.tvFocusTimer);
         btnFocusStartPause = findViewById(R.id.btnFocusStartPause);
         MaterialButton btnReset = findViewById(R.id.btnFocusReset);
+        chipsFocus = findViewById(R.id.chipsFocus);
 
-        focusRemainingMs = FOCUS_DEFAULT_MS;
+        int saved = userId == PreferenceManager.NO_USER ? 25
+                : new PreferenceManager(this).getPracticeDurationMin(userId, practice.id, 25);
+        focusMinutes = saved;
+        focusRemainingMs = focusMinutes * 60 * 1000L;
         renderFocusTime();
+        selectFocusChip(saved);
+
+        chipsFocus.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (focusRunning || checkedIds.isEmpty()) return;
+            int id = checkedIds.get(0);
+            int minutes = focusMinutes;
+            if (id == R.id.chipFocus15) minutes = 15;
+            else if (id == R.id.chipFocus25) minutes = 25;
+            else if (id == R.id.chipFocus45) minutes = 45;
+            focusMinutes = minutes;
+            focusRemainingMs = minutes * 60 * 1000L;
+            renderFocusTime();
+            if (userId != PreferenceManager.NO_USER) {
+                new PreferenceManager(this).setPracticeDurationMin(userId, practice.id, minutes);
+            }
+        });
 
         btnFocusStartPause.setOnClickListener(v -> {
             if (focusRunning) pauseFocus();
@@ -320,9 +388,24 @@ public class PracticeDetailActivity extends AppCompatActivity {
         btnReset.setOnClickListener(v -> resetFocus());
     }
 
+    private void selectFocusChip(int minutes) {
+        int chipId;
+        if (minutes <= 15) chipId = R.id.chipFocus15;
+        else if (minutes <= 25) chipId = R.id.chipFocus25;
+        else chipId = R.id.chipFocus45;
+        ((Chip) chipsFocus.findViewById(chipId)).setChecked(true);
+    }
+
+    private void setFocusChipsEnabled(boolean enabled) {
+        for (int i = 0; i < chipsFocus.getChildCount(); i++) {
+            chipsFocus.getChildAt(i).setEnabled(enabled);
+        }
+    }
+
     private void startFocus() {
         focusRunning = true;
         btnFocusStartPause.setText(R.string.focus_pause);
+        setFocusChipsEnabled(false);
         focusTimer = new CountDownTimer(focusRemainingMs, 500) {
             @Override public void onTick(long ms) { focusRemainingMs = ms; renderFocusTime(); }
             @Override public void onFinish() {
@@ -333,6 +416,7 @@ public class PracticeDetailActivity extends AppCompatActivity {
                 }
                 focusRunning = false;
                 btnFocusStartPause.setText(R.string.start);
+                setFocusChipsEnabled(true);
             }
         }.start();
     }
@@ -340,14 +424,16 @@ public class PracticeDetailActivity extends AppCompatActivity {
     private void pauseFocus() {
         focusRunning = false;
         btnFocusStartPause.setText(R.string.focus_resume);
+        setFocusChipsEnabled(true);
         if (focusTimer != null) { focusTimer.cancel(); focusTimer = null; }
     }
 
     private void resetFocus() {
         if (focusTimer != null) { focusTimer.cancel(); focusTimer = null; }
         focusRunning = false;
-        focusRemainingMs = FOCUS_DEFAULT_MS;
+        focusRemainingMs = focusMinutes * 60 * 1000L;
         btnFocusStartPause.setText(R.string.start);
+        setFocusChipsEnabled(true);
         renderFocusTime();
     }
 

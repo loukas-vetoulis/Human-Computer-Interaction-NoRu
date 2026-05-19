@@ -10,6 +10,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.button.MaterialButton;
 import com.human_computer_interaction.noru.adapter.OnboardingPagerAdapter;
 import com.human_computer_interaction.noru.util.PreferenceManager;
+import com.human_computer_interaction.noru.util.Transitions;
 
 public class OnboardingActivity extends AppCompatActivity {
 
@@ -51,6 +52,7 @@ public class OnboardingActivity extends AppCompatActivity {
                     prefs.setOnboardingComplete(userId, true);
                 }
                 startActivity(new Intent(this, QuestionnaireActivity.class));
+                Transitions.applyFade(this);
                 finish();
             }
         });

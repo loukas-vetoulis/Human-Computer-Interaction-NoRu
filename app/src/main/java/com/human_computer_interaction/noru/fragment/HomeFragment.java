@@ -19,12 +19,15 @@ import com.human_computer_interaction.noru.R;
 import com.human_computer_interaction.noru.adapter.PracticeAdapter;
 import com.human_computer_interaction.noru.auth.AuthRepository;
 import com.human_computer_interaction.noru.database.AppDatabase;
+import com.human_computer_interaction.noru.database.entity.DailySuggestion;
 import com.human_computer_interaction.noru.database.entity.JournalEntry;
 import com.human_computer_interaction.noru.database.entity.User;
 import com.human_computer_interaction.noru.model.PracticeData;
 import com.human_computer_interaction.noru.privacy.JournalPrivacy;
+import com.human_computer_interaction.noru.privacy.PinSetupSheet;
 import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.suggestion.SuggestionEngine;
+import com.human_computer_interaction.noru.suggestion.TipEngine;
 import com.human_computer_interaction.noru.suggestion.UserStressProfile;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.DateKey;
@@ -36,6 +39,7 @@ import java.util.List;
 public class HomeFragment extends Fragment {
 
     private PracticeData featured;
+    private boolean justCheckedIn;
 
     @Nullable
     @Override
@@ -47,10 +51,35 @@ public class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        justCheckedIn = getArguments() != null
+                && getArguments().getBoolean(HomeActivity.EXTRA_JUST_CHECKED_IN, false);
         setupGreeting(view);
         setupCheckInPill(view);
+        setupPinPrompt(view);
         setupFeatured(view);
         setupPracticeGrid(view);
+        setupSeeAll(view);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View v = getView();
+        if (v != null) {
+            setupCheckInPill(v);
+            setupPinPrompt(v);
+            setupFeatured(v);
+        }
+    }
+
+    private void setupSeeAll(View view) {
+        View tvSeeAll = view.findViewById(R.id.tvSeeAll);
+        if (tvSeeAll == null) return;
+        tvSeeAll.setOnClickListener(v -> {
+            if (getActivity() instanceof HomeActivity) {
+                ((HomeActivity) getActivity()).selectTab(R.id.nav_practices);
+            }
+        });
     }
 
     private void setupGreeting(View view) {
@@ -83,6 +112,29 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    private void setupPinPrompt(View root) {
+        View card = root.findViewById(R.id.cardPinPrompt);
+        if (card == null) return;
+        PreferenceManager prefs = new PreferenceManager(requireContext());
+        long userId = prefs.getCurrentUserId();
+        JournalPrivacy privacy = new JournalPrivacy(prefs);
+        boolean show = userId != PreferenceManager.NO_USER
+                && privacy.isSavingEnabled(userId)
+                && !privacy.hasPin(userId)
+                && !prefs.isPinPromptDismissed(userId);
+        card.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (!show) return;
+        card.findViewById(R.id.btnPinPromptSet).setOnClickListener(v ->
+                PinSetupSheet.show(getParentFragmentManager(), () -> {
+                    prefs.setPinPromptDismissed(userId, true);
+                    card.setVisibility(View.GONE);
+                }));
+        card.findViewById(R.id.btnPinPromptLater).setOnClickListener(v -> {
+            prefs.setPinPromptDismissed(userId, true);
+            card.setVisibility(View.GONE);
+        });
+    }
+
     private void setupCheckInPill(View view) {
         TextView pill = view.findViewById(R.id.tvCheckInPill);
         if (pill == null) return;
@@ -99,6 +151,10 @@ public class HomeFragment extends Fragment {
         TextView tvName = view.findViewById(R.id.tvFeaturedName);
         TextView tvSubtitle = view.findViewById(R.id.tvFeaturedSubtitle);
         TextView tvWhy = view.findViewById(R.id.tvFeaturedWhy);
+        TextView tvFreshness = view.findViewById(R.id.tvFeaturedFreshness);
+        if (tvFreshness != null) {
+            tvFreshness.setVisibility(justCheckedIn ? View.VISIBLE : View.GONE);
+        }
 
         PreferenceManager prefs = new PreferenceManager(requireContext());
         long userId = prefs.getCurrentUserId();
@@ -137,8 +193,33 @@ public class HomeFragment extends Fragment {
                         startActivity(HomeActivity.practiceDetailIntent(requireContext(), featured.id));
                 card.setOnClickListener(openDetail);
                 btnStart.setOnClickListener(openDetail);
+                persistTodaySuggestion(uid, suggestion);
+
+                TextView tvTip = view.findViewById(R.id.tvTip);
+                if (tvTip != null) {
+                    int tipRes = TipEngine.pickTipRes(profile, finalJournalStress, TipEngine.nowBucket());
+                    tvTip.setText(tipRes);
+                }
             });
         });
+    }
+
+    private void persistTodaySuggestion(long uid, SuggestionEngine.Suggestion suggestion) {
+        if (uid == PreferenceManager.NO_USER || suggestion == null) return;
+        String resName;
+        try {
+            resName = getResources().getResourceEntryName(suggestion.reasonRes);
+        } catch (Exception e) {
+            resName = "reason_baseline";
+        }
+        DailySuggestion row = new DailySuggestion();
+        row.userId = uid;
+        row.dateKey = DateKey.today();
+        row.practiceId = suggestion.practiceId;
+        row.reasonResName = resName;
+        DatabaseExecutor.run(() ->
+                AppDatabase.getInstance(requireContext().getApplicationContext())
+                        .dailySuggestionDao().upsert(row));
     }
 
     private void setupPracticeGrid(View view) {

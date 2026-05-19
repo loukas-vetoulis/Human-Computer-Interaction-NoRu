@@ -36,27 +36,113 @@
                 android:padding="16dp">
 
                 <LinearLayout
-                    android:id="@+id/moodRibbon"
-                    android:layout_width="match_parent"
-                    android:layout_height="32dp"
-                    android:orientation="horizontal" />
-
-                <TextView
-                    android:id="@+id/tvMoodLatestLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/noru_ink"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="12dp" />
-
-                <TextView
-                    android:id="@+id/tvMoodLatestBlurb"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/noru_muted"
-                    android:textSize="13sp"
-                    android:layout_marginTop="2dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageButton
+                        android:id="@+id/btnPrevMonth"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:src="@drawable/ic_back"
+                        android:background="@drawable/bg_circle_mint"
+                        android:scaleType="center"
+                        android:contentDescription="@string/back" />
+
+                    <TextView
+                        android:id="@+id/tvMonthLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textColor="@color/noru_ink"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageButton
+                        android:id="@+id/btnNextMonth"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:src="@drawable/ic_back"
+                        android:rotation="180"
+                        android:background="@drawable/bg_circle_mint"
+                        android:scaleType="center"
+                        android:contentDescription="@string/back" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/weekdaysRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="14dp" />
+
+                <GridLayout
+                    android:id="@+id/calendarGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="7"
+                    android:layout_marginTop="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:layout_marginTop="14dp">
+
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/mood_calm" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mood_calm"
+                        android:textSize="11sp"
+                        android:textColor="@color/noru_muted"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="10dp" />
+
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/mood_steady" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mood_steady"
+                        android:textSize="11sp"
+                        android:textColor="@color/noru_muted"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="10dp" />
+
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/mood_stretched" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mood_stretched"
+                        android:textSize="11sp"
+                        android:textColor="@color/noru_muted"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="10dp" />
+
+                    <View
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:background="@color/mood_stormy" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mood_stormy"
+                        android:textSize="11sp"
+                        android:textColor="@color/noru_muted"
+                        android:layout_marginStart="4dp" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -71,12 +157,30 @@
             android:padding="20dp"
             android:visibility="gone" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/journal_entries"
-            android:textAppearance="@style/TextAppearance.NoRu.Title"
-            android:layout_marginTop="28dp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="28dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/journal_entries"
+                android:textAppearance="@style/TextAppearance.NoRu.Title" />
+
+            <TextView
+                android:id="@+id/tvSeeAllJournals"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/see_all"
+                android:textColor="@color/noru_muted"
+                android:textSize="13sp"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackground" />
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardJournalLock"
@@ -115,9 +219,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    app:boxStrokeColor="@color/noru_green_700"
-                    app:boxBackgroundColor="@color/noru_surface">
+                    android:layout_marginTop="14dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etJournalPin"

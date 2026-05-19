@@ -21,6 +21,8 @@ public class PreferenceManager {
     private static final String KEY_JOURNAL_SAVE_ENABLED = "journal_save_enabled_";
     private static final String KEY_JOURNAL_PIN_HASH = "journal_pin_hash_";
     private static final String KEY_JOURNAL_PIN_SALT = "journal_pin_salt_";
+    private static final String KEY_PRACTICE_DURATION = "practice_duration_";
+    private static final String KEY_PIN_PROMPT_DISMISSED = "pin_prompt_dismissed_";
 
     public static final long NO_USER = -1L;
 
@@ -141,6 +143,26 @@ public class PreferenceManager {
                 .putString(KEY_JOURNAL_PIN_HASH + userId, hash)
                 .putString(KEY_JOURNAL_PIN_SALT + userId, salt)
                 .apply();
+    }
+
+    // -------- PIN prompt --------
+
+    public boolean isPinPromptDismissed(long userId) {
+        return prefs.getBoolean(KEY_PIN_PROMPT_DISMISSED + userId, false);
+    }
+
+    public void setPinPromptDismissed(long userId, boolean dismissed) {
+        prefs.edit().putBoolean(KEY_PIN_PROMPT_DISMISSED + userId, dismissed).apply();
+    }
+
+    // -------- Practice duration --------
+
+    public int getPracticeDurationMin(long userId, String practiceId, int defaultMin) {
+        return prefs.getInt(KEY_PRACTICE_DURATION + practiceId + "_" + userId, defaultMin);
+    }
+
+    public void setPracticeDurationMin(long userId, String practiceId, int minutes) {
+        prefs.edit().putInt(KEY_PRACTICE_DURATION + practiceId + "_" + userId, minutes).apply();
     }
 
     public void clearJournalPin(long userId) {

@@ -27,11 +27,11 @@
     <color name="stress_medium">#FF9800</color>
     <color name="stress_high">#F44336</color>
 
-    <!-- Mood band colors (qualitative) -->
-    <color name="mood_calm">#A8D8B9</color>
-    <color name="mood_steady">#C8E6C9</color>
-    <color name="mood_stretched">#F6C77E</color>
-    <color name="mood_stormy">#E89B8C</color>
+    <!-- Mood band colors (qualitative, calm-to-stormy) -->
+    <color name="mood_calm">#7FC79A</color>
+    <color name="mood_steady">#B7DDB9</color>
+    <color name="mood_stretched">#E8A86B</color>
+    <color name="mood_stormy">#D27B6B</color>
 
     <!-- Neutral -->
     <color name="black">#FF000000</color>

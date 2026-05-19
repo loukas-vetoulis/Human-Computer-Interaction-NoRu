@@ -25,11 +25,14 @@ import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
+import com.human_computer_interaction.noru.util.Transitions;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
 public class JournalActivity extends AppCompatActivity {
+
+    public static final String EXTRA_JUST_CHECKED_IN = "just_checked_in";
 
     private TextInputEditText etJournalText;
     private FloatingActionButton fabSpeech;
@@ -116,7 +119,13 @@ public class JournalActivity extends AppCompatActivity {
     private void goToHome() {
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        boolean justCheckedIn = getIntent() != null
+                && getIntent().getBooleanExtra(EXTRA_JUST_CHECKED_IN, false);
+        if (justCheckedIn) {
+            intent.putExtra(HomeActivity.EXTRA_JUST_CHECKED_IN, true);
+        }
         startActivity(intent);
+        Transitions.applyFade(this);
         finish();
     }
 }
