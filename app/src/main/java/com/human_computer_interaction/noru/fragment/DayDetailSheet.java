@@ -91,7 +91,7 @@ public class DayDetailSheet extends BottomSheetDialogFragment {
         DatabaseExecutor.run(() -> {
             AppDatabase db = AppDatabase.getInstance(requireContext().getApplicationContext());
             DailySuggestion suggestion = db.dailySuggestionDao().getForDay(userId, dateKey);
-            List<JournalEntry> entries = db.journalDao().getActiveEntriesForUser(userId);
+            List<JournalEntry> entries = db.journalDao().getAllForSignal(userId);
             JournalEntry journalForDay = null;
             for (JournalEntry e : entries) {
                 if (e.timestamp >= dayStart && e.timestamp < dayEnd) {

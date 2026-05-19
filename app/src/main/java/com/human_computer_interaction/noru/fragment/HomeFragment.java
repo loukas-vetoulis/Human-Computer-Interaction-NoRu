@@ -54,7 +54,6 @@ public class HomeFragment extends Fragment {
         justCheckedIn = getArguments() != null
                 && getArguments().getBoolean(HomeActivity.EXTRA_JUST_CHECKED_IN, false);
         setupGreeting(view);
-        setupCheckInPill(view);
         setupPinPrompt(view);
         setupFeatured(view);
         setupPracticeGrid(view);
@@ -66,7 +65,6 @@ public class HomeFragment extends Fragment {
         super.onResume();
         View v = getView();
         if (v != null) {
-            setupCheckInPill(v);
             setupPinPrompt(v);
             setupFeatured(v);
         }
@@ -118,10 +116,14 @@ public class HomeFragment extends Fragment {
         PreferenceManager prefs = new PreferenceManager(requireContext());
         long userId = prefs.getCurrentUserId();
         JournalPrivacy privacy = new JournalPrivacy(prefs);
+        String firstJournal = prefs.getFirstJournalDate(userId);
+        boolean patientGateOk = firstJournal != null
+                && DateKey.daysBetween(firstJournal, DateKey.today()) >= 7;
         boolean show = userId != PreferenceManager.NO_USER
                 && privacy.isSavingEnabled(userId)
                 && !privacy.hasPin(userId)
-                && !prefs.isPinPromptDismissed(userId);
+                && !prefs.isPinPromptDismissed(userId)
+                && patientGateOk;
         card.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
         card.findViewById(R.id.btnPinPromptSet).setOnClickListener(v ->
@@ -133,16 +135,6 @@ public class HomeFragment extends Fragment {
             prefs.setPinPromptDismissed(userId, true);
             card.setVisibility(View.GONE);
         });
-    }
-
-    private void setupCheckInPill(View view) {
-        TextView pill = view.findViewById(R.id.tvCheckInPill);
-        if (pill == null) return;
-        PreferenceManager prefs = new PreferenceManager(requireContext());
-        long userId = prefs.getCurrentUserId();
-        boolean done = userId != PreferenceManager.NO_USER
-                && DateKey.today().equals(prefs.getLastCheckInDate(userId));
-        pill.setVisibility(done ? View.VISIBLE : View.GONE);
     }
 
     private void setupFeatured(View view) {
@@ -170,7 +162,7 @@ public class HomeFragment extends Fragment {
                 if (privacy.isSavingEnabled(uid)) {
                     List<JournalEntry> recent = AppDatabase.getInstance(
                             requireContext().getApplicationContext()).journalDao()
-                            .getRecentEntriesForUser(uid, 1);
+                            .getRecentForSignal(uid, 1);
                     if (recent != null && !recent.isEmpty()
                             && DateKey.today().equals(DateKey.forTimestamp(recent.get(0).timestamp))) {
                         journalStress = recent.get(0).detectedStressLevel;
@@ -187,7 +179,15 @@ public class HomeFragment extends Fragment {
                         SuggestionEngine.recommend(profile, finalJournalStress);
                 featured = PracticeData.getById(suggestion.practiceId);
                 tvName.setText(featured.nameRes);
-                tvSubtitle.setText(featured.featuredMetaRes);
+
+                String subtitle = getString(featured.featuredMetaRes);
+                boolean checkedInToday = uid != PreferenceManager.NO_USER
+                        && DateKey.today().equals(prefs.getLastCheckInDate(uid));
+                if (checkedInToday) {
+                    subtitle = subtitle + "  ·  " + getString(R.string.featured_subtitle_checkin_done);
+                }
+                tvSubtitle.setText(subtitle);
+
                 tvWhy.setText(getString(R.string.featured_why_format, getString(suggestion.reasonRes)));
                 View.OnClickListener openDetail = v ->
                         startActivity(HomeActivity.practiceDetailIntent(requireContext(), featured.id));
@@ -195,10 +195,10 @@ public class HomeFragment extends Fragment {
                 btnStart.setOnClickListener(openDetail);
                 persistTodaySuggestion(uid, suggestion);
 
-                TextView tvTip = view.findViewById(R.id.tvTip);
-                if (tvTip != null) {
+                TextView tvFeaturedTip = view.findViewById(R.id.tvFeaturedTip);
+                if (tvFeaturedTip != null) {
                     int tipRes = TipEngine.pickTipRes(profile, finalJournalStress, TipEngine.nowBucket());
-                    tvTip.setText(tipRes);
+                    tvFeaturedTip.setText(tipRes);
                 }
             });
         });

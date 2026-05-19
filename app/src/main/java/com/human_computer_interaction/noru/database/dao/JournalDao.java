@@ -26,6 +26,12 @@ public interface JournalDao {
     @Query("SELECT * FROM journal_entries WHERE user_id = :userId AND archived = 0 ORDER BY timestamp DESC LIMIT :limit")
     List<JournalEntry> getRecentEntriesForUser(long userId, int limit);
 
+    @Query("SELECT * FROM journal_entries WHERE user_id = :userId ORDER BY timestamp DESC LIMIT :limit")
+    List<JournalEntry> getRecentForSignal(long userId, int limit);
+
+    @Query("SELECT * FROM journal_entries WHERE user_id = :userId ORDER BY timestamp DESC")
+    List<JournalEntry> getAllForSignal(long userId);
+
     @Query("SELECT COUNT(*) FROM journal_entries WHERE user_id = :userId AND archived = 0")
     int getTotalCountForUser(long userId);
 

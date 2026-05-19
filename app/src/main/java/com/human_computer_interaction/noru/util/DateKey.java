@@ -26,4 +26,17 @@ public final class DateKey {
     public static String forTimestamp(long millis) {
         return FORMAT.format(new Date(millis));
     }
+
+    public static int daysBetween(String fromIso, String toIso) {
+        if (fromIso == null || toIso == null) return 0;
+        try {
+            Date from = FORMAT.parse(fromIso);
+            Date to = FORMAT.parse(toIso);
+            if (from == null || to == null) return 0;
+            long diffMs = to.getTime() - from.getTime();
+            return (int) (diffMs / (24L * 60L * 60L * 1000L));
+        } catch (java.text.ParseException e) {
+            return 0;
+        }
+    }
 }

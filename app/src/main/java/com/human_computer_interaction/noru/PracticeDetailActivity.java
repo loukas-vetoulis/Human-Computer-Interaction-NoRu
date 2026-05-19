@@ -32,6 +32,7 @@ import com.human_computer_interaction.noru.model.PracticeType;
 import com.human_computer_interaction.noru.privacy.JournalPrivacy;
 import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.DateKey;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
 
@@ -324,7 +325,9 @@ public class PracticeDetailActivity extends AppCompatActivity {
 
             Runnable afterSave = () -> {
                 if (userId != PreferenceManager.NO_USER) {
-                    new PreferenceManager(this).incrementSessions(userId);
+                    PreferenceManager pm = new PreferenceManager(this);
+                    pm.incrementSessions(userId);
+                    pm.setFirstJournalDateIfAbsent(userId, DateKey.today());
                     BadgeManager.unlock(this, userId, Badge.TRIED_REFLECT);
                     BadgeManager.unlock(this, userId, Badge.FIRST_REFLECTION);
                 }

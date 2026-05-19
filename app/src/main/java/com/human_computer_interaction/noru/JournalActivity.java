@@ -23,6 +23,7 @@ import com.human_computer_interaction.noru.mood.MoodBand;
 import com.human_computer_interaction.noru.privacy.JournalPrivacy;
 import com.human_computer_interaction.noru.suggestion.LastReflectMemory;
 import com.human_computer_interaction.noru.util.DatabaseExecutor;
+import com.human_computer_interaction.noru.util.DateKey;
 import com.human_computer_interaction.noru.util.PreferenceManager;
 import com.human_computer_interaction.noru.util.StressAnalyzer;
 import com.human_computer_interaction.noru.util.Transitions;
@@ -110,6 +111,7 @@ public class JournalActivity extends AppCompatActivity {
         DatabaseExecutor.run(() -> {
             AppDatabase.getInstance(getApplicationContext()).journalDao().insert(entry);
             DatabaseExecutor.runOnMainThread(() -> {
+                new PreferenceManager(this).setFirstJournalDateIfAbsent(userId, DateKey.today());
                 BadgeManager.unlock(this, userId, Badge.FIRST_REFLECTION);
                 goToHome();
             });

@@ -167,6 +167,7 @@
 
     <!-- Daily check-in pill -->
     <string name="check_in_done_pill">Today\'s check-in ✓</string>
+    <string name="featured_subtitle_checkin_done">✓ today</string>
     <string name="featured_updated_today">Updated for how you\'re feeling today.</string>
 
     <!-- Practice duration chips -->

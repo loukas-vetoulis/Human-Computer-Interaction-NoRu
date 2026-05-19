@@ -23,6 +23,7 @@ public class PreferenceManager {
     private static final String KEY_JOURNAL_PIN_SALT = "journal_pin_salt_";
     private static final String KEY_PRACTICE_DURATION = "practice_duration_";
     private static final String KEY_PIN_PROMPT_DISMISSED = "pin_prompt_dismissed_";
+    private static final String KEY_FIRST_JOURNAL_DATE = "first_journal_date_";
 
     public static final long NO_USER = -1L;
 
@@ -153,6 +154,15 @@ public class PreferenceManager {
 
     public void setPinPromptDismissed(long userId, boolean dismissed) {
         prefs.edit().putBoolean(KEY_PIN_PROMPT_DISMISSED + userId, dismissed).apply();
+    }
+
+    public String getFirstJournalDate(long userId) {
+        return prefs.getString(KEY_FIRST_JOURNAL_DATE + userId, null);
+    }
+
+    public void setFirstJournalDateIfAbsent(long userId, String isoDate) {
+        if (prefs.contains(KEY_FIRST_JOURNAL_DATE + userId)) return;
+        prefs.edit().putString(KEY_FIRST_JOURNAL_DATE + userId, isoDate).apply();
     }
 
     // -------- Practice duration --------

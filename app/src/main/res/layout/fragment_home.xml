@@ -135,20 +135,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/tvCheckInPill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/check_in_done_pill"
-                android:textColor="@color/noru_green_900"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="@drawable/bg_badge_unlocked"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:layout_marginTop="14dp"
-                android:visibility="gone" />
-
             <androidx.cardview.widget.CardView
                 android:id="@+id/cardFeatured"
                 android:layout_width="match_parent"
@@ -203,6 +189,16 @@
                         android:layout_marginTop="12dp" />
 
                     <TextView
+                        android:id="@+id/tvFeaturedTip"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="#A7C9B1"
+                        android:textSize="12sp"
+                        android:textStyle="italic"
+                        android:lineSpacingMultiplier="1.3"
+                        android:layout_marginTop="10dp" />
+
+                    <TextView
                         android:id="@+id/tvFeaturedFreshness"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -210,47 +206,10 @@
                         android:textColor="#A7C9B1"
                         android:textSize="12sp"
                         android:textStyle="italic"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:visibility="gone" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardTip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="@color/noru_mint_200"
-                app:cardBackgroundColor="@color/noru_surface">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/tip_label"
-                        android:textColor="@color/noru_muted"
-                        android:textSize="11sp"
-                        android:textAllCaps="true"
-                        android:letterSpacing="0.12" />
-
-                    <TextView
-                        android:id="@+id/tvTip"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/noru_ink"
-                        android:textSize="14sp"
-                        android:lineSpacingMultiplier="1.35"
-                        android:layout_marginTop="4dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="match_parent"
